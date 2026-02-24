@@ -1,0 +1,1813 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+
+const STYLES = `
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0b1d17;
+    --bg2: #122518;
+    --bg3: #1a3324;
+    --surface: #1e3d2c;
+    --surface2: #254a36;
+    --amber: #e09a3a;
+    --amber2: #f0b865;
+    --amber-dim: rgba(224,154,58,0.15);
+    --cream: #f0e6d3;
+    --cream-dim: rgba(240,230,211,0.6);
+    --red: #c84b3a;
+    --red-dim: rgba(200,75,58,0.2);
+    --teal: #3eb89a;
+    --teal-dim: rgba(62,184,154,0.15);
+    --purple: #8b6fb5;
+    --purple-dim: rgba(139,111,181,0.15);
+    --blue: #4a8fcc;
+    --border: rgba(240,230,211,0.08);
+    --border2: rgba(240,230,211,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body, #root {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app-wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    background: var(--bg);
+  }
+
+  h1, h2, h3, .serif { font-family: 'Playfair Display', Georgia, serif; }
+  .mono { font-family: 'DM Mono', monospace; }
+
+  /* Header */
+  .header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-back {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--cream);
+    font-size: 18px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .header-back:hover { background: var(--surface2); }
+  .header-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--cream); }
+  .header-sub { font-size: 12px; color: var(--cream-dim); font-style: italic; }
+
+  /* Home Screen */
+  .home-hero {
+    padding: 36px 24px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(224,154,58,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .flame-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
+    animation: flicker 3s ease-in-out infinite;
+  }
+  @keyframes flicker {
+    0%, 100% { transform: scale(1) rotate(-2deg); }
+    50% { transform: scale(1.05) rotate(2deg); }
+  }
+  .home-title {
+    font-size: 36px;
+    line-height: 1.1;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--cream);
+  }
+  .home-title span { color: var(--amber); font-style: italic; }
+  .home-sub {
+    font-size: 14px;
+    color: var(--cream-dim);
+    line-height: 1.6;
+    max-width: 320px;
+    margin-bottom: 24px;
+  }
+  .progress-bar-wrap {
+    background: var(--surface);
+    border-radius: 100px;
+    height: 6px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--amber2));
+    border-radius: 100px;
+    transition: width 0.6s ease;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--cream-dim);
+    font-style: italic;
+  }
+
+  /* Module Cards */
+  .modules-section { padding: 8px 24px 40px; }
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 16px;
+    font-family: 'DM Mono', monospace;
+  }
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .module-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .module-card:hover { background: var(--surface2); border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .module-card.locked { opacity: 0.5; cursor: not-allowed; }
+  .module-card.completed { border-color: rgba(62,184,154,0.3); }
+  .module-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .module-text { flex: 1; min-width: 0; }
+  .module-num { font-size: 10px; color: var(--amber); font-family: 'DM Mono', monospace; letter-spacing: 1px; margin-bottom: 2px; }
+  .module-name { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; color: var(--cream); margin-bottom: 2px; }
+  .module-desc { font-size: 12px; color: var(--cream-dim); }
+  .module-badge { font-size: 18px; flex-shrink: 0; }
+  .module-time { font-size: 11px; color: var(--cream-dim); font-style: italic; }
+
+  /* Screen wrapper */
+  .screen { padding: 24px; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Intro section */
+  .module-intro {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .module-intro-title { font-size: 22px; font-weight: 700; color: var(--cream); margin-bottom: 10px; line-height: 1.2; }
+  .module-intro-title span { color: var(--amber); font-style: italic; }
+  .module-intro p { font-size: 14px; color: var(--cream-dim); line-height: 1.7; margin-bottom: 10px; }
+  .module-intro p:last-child { margin-bottom: 0; }
+  .research-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--teal-dim);
+    border: 1px solid rgba(62,184,154,0.25);
+    border-radius: 100px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--teal);
+    margin-bottom: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Activity Card */
+  .activity-card {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .activity-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--amber);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 8px;
+  }
+  .activity-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .activity-desc { font-size: 13px; color: var(--cream-dim); line-height: 1.6; margin-bottom: 20px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 24px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Lora', serif;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--amber), #c8832a);
+    color: #1a0e00;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(224,154,58,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(224,154,58,0.4); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--cream);
+  }
+  .btn-outline:hover { background: var(--surface); }
+  .btn-teal {
+    background: linear-gradient(135deg, var(--teal), #2a9d84);
+    color: #001a14;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(62,184,154,0.25);
+  }
+  .btn-full { width: 100%; }
+  .btn-sm { padding: 8px 16px; font-size: 13px; }
+
+  /* ICEBERG ACTIVITY */
+  .iceberg-wrap { position: relative; width: 100%; }
+  .iceberg-top {
+    background: linear-gradient(180deg, #c84b3a 0%, #8b2a1c 100%);
+    border-radius: 16px 16px 0 0;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 2px;
+  }
+  .iceberg-bottom {
+    background: linear-gradient(180deg, #1a3a6e 0%, #0d2042 100%);
+    border-radius: 0 0 16px 16px;
+    padding: 16px;
+  }
+  .iceberg-label { font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 8px; font-style: italic; }
+  .anger-word { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #fff; }
+  .emotion-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    margin: 4px;
+    cursor: pointer;
+    transition: all 0.25s;
+    user-select: none;
+  }
+  .emotion-chip:hover { background: rgba(255,255,255,0.2); }
+  .emotion-chip.selected { background: var(--amber-dim); border-color: var(--amber); color: var(--amber2); }
+  .emotion-chip.revealed { background: rgba(62,184,154,0.2); border-color: var(--teal); color: var(--teal); }
+  .iceberg-divider {
+    text-align: center; color: rgba(255,255,255,0.5); font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase; padding: 8px 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* BODY MAP */
+  .body-map-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .body-svg-wrap {
+    position: relative;
+    width: 200px;
+  }
+  .body-zone {
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .body-zone:hover { opacity: 0.85; }
+  .heat-legend {
+    display: flex; gap: 8px; align-items: center;
+    font-size: 12px; color: var(--cream-dim);
+  }
+  .heat-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .zone-desc {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13px;
+    color: var(--cream-dim);
+    line-height: 1.6;
+    width: 100%;
+    min-height: 60px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+
+  /* BREATHING */
+  .breath-wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .breath-circle-outer {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .breath-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid var(--amber);
+    opacity: 0.3;
+    animation: ripple 3s ease-in-out infinite;
+  }
+  @keyframes ripple {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.15); opacity: 0.1; }
+  }
+  .breath-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, var(--amber2), var(--amber), #8b5a1c);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    box-shadow: 0 0 40px rgba(224,154,58,0.3);
+    transition: transform 0.5s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+  .breath-circle.inhale { transform: scale(1.25); box-shadow: 0 0 60px rgba(224,154,58,0.5); }
+  .breath-circle.hold { transform: scale(1.25); }
+  .breath-circle.exhale { transform: scale(0.85); box-shadow: 0 0 20px rgba(224,154,58,0.15); }
+  .breath-circle.rest { transform: scale(0.9); }
+  .breath-phase { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: #fff; }
+  .breath-count { font-size: 32px; font-weight: 700; color: #fff; font-family: 'DM Mono', monospace; }
+  .breath-instruction { font-size: 13px; color: var(--cream-dim); text-align: center; font-style: italic; }
+  .breath-cycles { font-size: 12px; color: var(--amber); font-family: 'DM Mono', monospace; }
+  .breath-selector { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .breath-type-btn {
+    padding: 8px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--cream-dim);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+  }
+  .breath-type-btn.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber2); }
+
+  /* EFT TAPPING */
+  .eft-wrap { position: relative; }
+  .eft-point-list { display: flex; flex-direction: column; gap: 8px; }
+  .eft-point {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .eft-point.active { border-color: var(--amber); background: var(--amber-dim); }
+  .eft-point.tapped { border-color: rgba(62,184,154,0.5); background: var(--teal-dim); }
+  .eft-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .eft-point.active .eft-dot { background: var(--amber); }
+  .eft-point-name { font-size: 14px; font-weight: 500; color: var(--cream); }
+  .eft-point-loc { font-size: 11px; color: var(--cream-dim); font-style: italic; }
+  .eft-affirmation {
+    background: var(--surface);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 12px 12px 0;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--cream-dim);
+    line-height: 1.6;
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+  .eft-tap-counter {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .tap-pip {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    transition: all 0.15s;
+  }
+  .tap-pip.filled { background: var(--amber); border-color: var(--amber); transform: scale(1.2); }
+
+  /* CBT THOUGHT RECORD */
+  .thought-step { margin-bottom: 16px; }
+  .thought-step label { display: block; font-size: 12px; color: var(--amber); font-family: 'DM Mono', monospace; letter-spacing: 1px; margin-bottom: 6px; }
+  .thought-step textarea, .thought-step input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--cream);
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .thought-step textarea:focus, .thought-step input:focus { border-color: var(--amber); }
+  .thought-step select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--cream);
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    outline: none;
+  }
+  .distortion-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .distortion-chip {
+    padding: 6px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--cream-dim);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .distortion-chip.selected { background: var(--red-dim); border-color: var(--red); color: #ff9999; }
+  .cbt-result {
+    background: var(--teal-dim);
+    border: 1px solid rgba(62,184,154,0.3);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .cbt-result-title { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 8px; color: var(--teal); }
+  .cbt-result p { font-size: 13px; color: var(--cream-dim); line-height: 1.6; }
+
+  /* RAIN */
+  .rain-step-nav { display: flex; gap: 6px; margin-bottom: 20px; }
+  .rain-nav-dot {
+    flex: 1; height: 4px; border-radius: 100px;
+    background: var(--surface2);
+    transition: background 0.3s;
+  }
+  .rain-nav-dot.active { background: var(--amber); }
+  .rain-nav-dot.done { background: var(--teal); }
+  .rain-letter {
+    font-size: 64px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
+    margin-bottom: 8px;
+    opacity: 0.15;
+    position: absolute;
+    top: -10px;
+    right: 20px;
+  }
+  .rain-card-inner { position: relative; overflow: hidden; }
+  .rain-step-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; color: var(--cream); }
+  .rain-step-title span { color: var(--amber); }
+  .rain-step-body { font-size: 14px; color: var(--cream-dim); line-height: 1.7; margin-bottom: 16px; }
+  .rain-prompt {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13px;
+    color: var(--cream-dim);
+    line-height: 1.6;
+    font-style: italic;
+    border-left: 2px solid var(--amber);
+  }
+  .rain-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--cream);
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+    margin-top: 12px;
+    min-height: 80px;
+    transition: border-color 0.2s;
+  }
+  .rain-input:focus { border-color: var(--amber); }
+
+  /* URGE SURFING */
+  .urge-wave {
+    width: 100%;
+    height: 120px;
+    position: relative;
+    margin: 16px 0;
+  }
+  .urge-slider-wrap { padding: 0 4px; }
+  .urge-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 100px;
+    outline: none;
+    margin-bottom: 8px;
+  }
+  .urge-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--amber);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(224,154,58,0.4);
+  }
+  .urge-label { font-size: 12px; color: var(--cream-dim); display: flex; justify-content: space-between; }
+  .urge-intensity-num {
+    font-size: 48px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 700;
+    text-align: center;
+    margin: 8px 0;
+    transition: color 0.3s;
+  }
+  .urge-history { display: flex; align-items: flex-end; gap: 3px; height: 60px; margin-top: 12px; }
+  .urge-bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.3s ease, background 0.3s;
+    min-height: 4px;
+  }
+
+  /* ASSERTIVE COMM */
+  .i-statement-template {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border2);
+    line-height: 2.2;
+    font-size: 15px;
+    color: var(--cream-dim);
+  }
+  .i-statement-template .fill { color: var(--amber2); font-weight: 500; font-style: italic; }
+  .i-fill-field {
+    display: inline-block;
+    background: var(--bg);
+    border-bottom: 2px solid var(--amber);
+    padding: 2px 8px;
+    color: var(--amber2);
+    font-style: italic;
+    min-width: 80px;
+  }
+  .comm-result {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid rgba(62,184,154,0.3);
+    margin-top: 12px;
+  }
+  .comm-result-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); font-family: 'DM Mono', monospace; margin-bottom: 8px; }
+  .comm-result p { font-size: 15px; color: var(--cream); line-height: 1.8; }
+
+  /* Completion */
+  .completion-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--bg2) 100%);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .completion-icon { font-size: 56px; margin-bottom: 12px; }
+  .completion-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .completion-body { font-size: 14px; color: var(--cream-dim); line-height: 1.6; }
+
+  /* Insight chips */
+  .insight-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .insight-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--cream-dim);
+  }
+  .insight-chip.amber { border-color: rgba(224,154,58,0.3); color: var(--amber2); background: var(--amber-dim); }
+
+  /* Nav dots at bottom */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    padding: 12px 24px 20px;
+    background: linear-gradient(0deg, var(--bg) 60%, transparent);
+    display: flex; justify-content: center; gap: 6px;
+    z-index: 50;
+  }
+  .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--surface2); }
+  .nav-dot.active { background: var(--amber); width: 20px; border-radius: 100px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 100px; }
+
+  /* Utilities */
+  .mt4 { margin-top: 4px; } .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
+  .mt16 { margin-top: 16px; } .mt20 { margin-top: 20px; }
+  .flex-row { display: flex; align-items: center; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .text-center { text-align: center; }
+  .w100 { width: 100%; }
+  
+  .scroll-content { padding-bottom: 80px; }
+
+  /* Slider background styling */
+  input[type='range'] {
+    background: linear-gradient(90deg, var(--amber) 0%, var(--amber) var(--val, 50%), var(--surface2) var(--val, 50%), var(--surface2) 100%);
+  }
+`;
+
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+
+const MODULES = [
+  {
+    id: 1,
+    num: "01",
+    name: "The Anger Iceberg",
+    desc: "Discover what's really beneath the surface",
+    icon: "🧊",
+    color: "#c84b3a",
+    bg: "rgba(200,75,58,0.15)",
+    time: "8 min",
+    research: "EFT + Primary/Secondary Emotion Theory",
+    activity: "iceberg",
+  },
+  {
+    id: 2,
+    num: "02",
+    name: "Your Anger in the Body",
+    desc: "Map where anger lives in your physiology",
+    icon: "🫀",
+    color: "#e09a3a",
+    bg: "rgba(224,154,58,0.15)",
+    time: "6 min",
+    research: "Somatic Awareness + Polyvagal Theory",
+    activity: "bodymap",
+  },
+  {
+    id: 3,
+    num: "03",
+    name: "The 90-Second Reset",
+    desc: "Interrupt the neurological anger cycle",
+    icon: "🌊",
+    color: "#3eb89a",
+    bg: "rgba(62,184,154,0.15)",
+    time: "7 min",
+    research: "Jill Bolte Taylor + Vagal Breathing",
+    activity: "breathing",
+  },
+  {
+    id: 4,
+    num: "04",
+    name: "EFT Tapping",
+    desc: "Release the charge stored in your body",
+    icon: "👆",
+    color: "#8b6fb5",
+    bg: "rgba(139,111,181,0.15)",
+    time: "10 min",
+    research: "Clinical EFT (Feinstein 2012, Church 2018)",
+    activity: "eft",
+  },
+  {
+    id: 5,
+    num: "05",
+    name: "Thought Challenging",
+    desc: "Rewire the story fueling your anger",
+    icon: "🧠",
+    color: "#4a8fcc",
+    bg: "rgba(74,143,204,0.15)",
+    time: "12 min",
+    research: "CBT Cognitive Restructuring",
+    activity: "cbt",
+  },
+  {
+    id: 6,
+    num: "06",
+    name: "RAIN Mindfulness",
+    desc: "Meet anger with curious compassion",
+    icon: "🌧️",
+    color: "#6ab8d4",
+    bg: "rgba(106,184,212,0.15)",
+    time: "10 min",
+    research: "Tara Brach RAIN + ACT Defusion",
+    activity: "rain",
+  },
+  {
+    id: 7,
+    num: "07",
+    name: "Urge Surfing",
+    desc: "Ride the wave without acting it out",
+    icon: "🏄",
+    color: "#3eb89a",
+    bg: "rgba(62,184,154,0.15)",
+    time: "8 min",
+    research: "Marlatt (1994) + DBT Distress Tolerance",
+    activity: "urge",
+  },
+  {
+    id: 8,
+    num: "08",
+    name: "Fierce & Clear",
+    desc: "Express anger assertively, not aggressively",
+    icon: "🗣️",
+    color: "#e09a3a",
+    bg: "rgba(224,154,58,0.15)",
+    time: "10 min",
+    research: "NVC (Rosenberg) + Assertiveness Training",
+    activity: "assertive",
+  },
+];
+
+const UNDER_EMOTIONS = [
+  { emoji: "😔", label: "Hurt", desc: "Someone's words or actions caused pain", color: "#6ab8d4" },
+  { emoji: "😨", label: "Fear", desc: "Feeling unsafe, threatened, or out of control", color: "#8b6fb5" },
+  { emoji: "😞", label: "Shame", desc: "Feeling exposed, judged, or not enough", color: "#b55a8b" },
+  { emoji: "😢", label: "Grief", desc: "Mourning a loss, relationship, or version of yourself", color: "#4a8fcc" },
+  { emoji: "😤", label: "Powerless", desc: "Feeling trapped, dismissed, or unheard", color: "#cc7a4a" },
+  { emoji: "🫤", label: "Rejected", desc: "Feeling left out, abandoned, or unwanted", color: "#8b6fb5" },
+  { emoji: "😟", label: "Betrayed", desc: "Trust was broken; expectations violated", color: "#cc4a4a" },
+  { emoji: "😓", label: "Exhausted", desc: "Depleted reserves with no space left to cope", color: "#5a8b6f" },
+];
+
+const BODY_ZONES = {
+  head: { label: "Head / Jaw", desc: "Tension headaches, jaw clenching, teeth grinding — anger activates the jaw muscles as a primal fight response.", color: "#c84b3a" },
+  chest: { label: "Chest / Heart", desc: "Racing heart, tightness or pressure in the chest. The sympathetic nervous system floods the cardiovascular system.", color: "#e05050" },
+  throat: { label: "Throat", desc: "The urge to yell, or a 'choked' feeling. Anger activates the larynx and vocal system.", color: "#cc7a3a" },
+  stomach: { label: "Stomach / Gut", desc: "Churning, nausea, or a 'hot pit' sensation. The gut-brain axis means anger literally lives in the belly.", color: "#e09a3a" },
+  arms: { label: "Arms / Hands", desc: "Fists clenching, trembling, or the urge to throw or push. Anger primes muscles for action.", color: "#a86030" },
+  legs: { label: "Legs / Feet", desc: "Restless energy, pacing, the urge to flee or stomp. Fight-or-flight loads the legs.", color: "#8b7030" },
+};
+
+const EFT_POINTS = [
+  { id: "kc", emoji: "✋", name: "Karate Chop", loc: "Side of hand below pinky", affirmation: "Even though I feel this anger in my body, I deeply and completely accept myself." },
+  { id: "top", emoji: "👆", name: "Top of Head", loc: "Crown of skull, center", affirmation: "This anger… this heat rising in me." },
+  { id: "eb", emoji: "👁️", name: "Eyebrow", loc: "Inner edge of eyebrow", affirmation: "I'm so angry right now." },
+  { id: "se", emoji: "👁️", name: "Side of Eye", loc: "Outer corner of eye socket", affirmation: "This feeling in my chest." },
+  { id: "ue", emoji: "😤", name: "Under Eye", loc: "Top of cheekbone, directly below eye", affirmation: "Part of me just wants to explode." },
+  { id: "un", emoji: "👃", name: "Under Nose", loc: "Philtrum — above upper lip", affirmation: "What if I could let some of this go?" },
+  { id: "chin", emoji: "🫢", name: "Chin Point", loc: "Indent below lower lip", affirmation: "Maybe I don't have to hold onto this." },
+  { id: "cb", emoji: "🫁", name: "Collarbone", loc: "Below clavicle, beside sternum", affirmation: "My body can release this energy." },
+  { id: "ua", emoji: "💪", name: "Under Arm", loc: "4 inches below armpit", affirmation: "I'm safe. I can find my way through this." },
+  { id: "wrists", emoji: "🫱", name: "Inner Wrists", loc: "Tap wrists together gently", affirmation: "Peace. Presence. I release what no longer serves me." },
+];
+
+const DISTORTIONS = [
+  "All-or-nothing", "Mind reading", "Catastrophising",
+  "Should statements", "Personalisation", "Emotional reasoning",
+  "Blaming", "Magnification",
+];
+
+const RAIN_STEPS = [
+  {
+    letter: "R",
+    word: "Recognise",
+    title: "Recognise what's happening",
+    body: "Without trying to change anything, simply name what you're experiencing. Anger tends to shrink and lose its charge when we acknowledge it openly and honestly.",
+    prompt: "Bring your attention inward right now. What are you noticing? Name the feeling, the thoughts, any sensations. Try: 'I notice that I'm feeling…'",
+    placeholder: "I notice that I'm feeling…",
+  },
+  {
+    letter: "A",
+    word: "Allow",
+    title: "Allow it to be here",
+    body: "Resistance amplifies anger. Research shows that trying to suppress emotions ('don't be angry') often intensifies them. Practice radical permission: this emotion is allowed to exist.",
+    prompt: "Silently say to yourself: 'This anger is welcome here. It's okay to feel this.' What happens in your body when you stop fighting it?",
+    placeholder: "When I stopped resisting, I noticed…",
+  },
+  {
+    letter: "I",
+    word: "Investigate",
+    title: "Investigate with kindness",
+    body: "Anger is almost always a messenger. It points to an unmet need, a violated value, or an underlying wound. Get curious about what this anger is protecting.",
+    prompt: "Ask gently: 'What am I really needing right now? What does this anger believe is at stake? What vulnerable feeling is underneath it?'",
+    placeholder: "What I really need is…",
+  },
+  {
+    letter: "N",
+    word: "Nurture",
+    title: "Nurture yourself",
+    body: "The final step is self-compassion — treating yourself with the kindness you'd offer a good friend in pain. This activates the ventral vagal system and begins calming the fight response.",
+    prompt: "Place a hand on your heart. What does the angry, hurting part of you most need to hear right now? Say it to yourself.",
+    placeholder: "What I need to hear right now is…",
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+//  ACTIVITY COMPONENTS
+// ═══════════════════════════════════════════════════════
+
+function IcebergActivity({ onComplete }) {
+  const [selected, setSelected] = useState(new Set());
+  const [revealed, setReveal] = useState(false);
+
+  const toggle = (label) => {
+    const next = new Set(selected);
+    next.has(label) ? next.delete(label) : next.add(label);
+    setSelected(next);
+  };
+
+  return (
+    <div className="activity-card">
+      <div className="activity-label">✦ EXPERIENTIAL ACTIVITY</div>
+      <div className="activity-title">The Emotion Iceberg</div>
+      <div className="activity-desc">
+        Anger is almost always a <em>secondary</em> emotion — the visible tip of a much deeper iceberg. Below anger lives the primary emotions we find harder to show. Tap any that resonate with you right now or recently.
+      </div>
+
+      <div className="iceberg-wrap">
+        <div className="iceberg-top">
+          <div className="iceberg-label">What the world sees</div>
+          <div className="anger-word">🔥 Anger</div>
+        </div>
+        <div className="iceberg-divider">~ ~ ~ waterline ~ ~ ~</div>
+        <div className="iceberg-bottom">
+          <div className="iceberg-label" style={{color:'rgba(200,230,255,0.7)',marginBottom:12}}>What's really underneath</div>
+          <div style={{display:'flex',flexWrap:'wrap',justifyContent:'center'}}>
+            {UNDER_EMOTIONS.map(e => (
+              <span
+                key={e.label}
+                className={`emotion-chip ${selected.has(e.label) ? 'selected' : ''}`}
+                onClick={() => toggle(e.label)}
+              >
+                {e.emoji} {e.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {selected.size > 0 && !revealed && (
+        <div style={{marginTop:16}}>
+          <div style={{background:'rgba(224,154,58,0.1)', border:'1px solid rgba(224,154,58,0.25)', borderRadius:12, padding:'12px 14px', fontSize:13, color:'#f0e6d3', lineHeight:1.6}}>
+            💡 You've identified <strong style={{color:'#f0b865'}}>{selected.size} emotion{selected.size>1?'s':''}</strong> beneath your anger. This takes real courage. These are your primary emotions — the ones that need your attention and care.
+          </div>
+          <div style={{marginTop:12}}>
+            {Array.from(selected).map(label => {
+              const e = UNDER_EMOTIONS.find(x => x.label === label);
+              return e ? (
+                <div key={label} style={{background:'rgba(255,255,255,0.04)', borderRadius:10, padding:'10px 14px', marginBottom:6, fontSize:13, color:'#b8d4e8', lineHeight:1.5}}>
+                  <strong style={{color:'#f0e6d3'}}>{e.emoji} {e.label}:</strong> {e.desc}
+                </div>
+              ) : null;
+            })}
+          </div>
+          <button className="btn btn-primary btn-full mt16" onClick={() => { setReveal(true); onComplete(); }}>
+            I see what's beneath my anger ✓
+          </button>
+        </div>
+      )}
+      {revealed && (
+        <div style={{textAlign:'center', marginTop:16, color:'#3eb89a', fontSize:13}}>
+          ✓ Insight captured. This awareness is the foundation of all emotional healing.
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BodyMapActivity({ onComplete }) {
+  const [active, setActive] = useState(null);
+  const [activated, setActivated] = useState(new Set());
+  const [done, setDone] = useState(false);
+
+  const tap = (zone) => {
+    setActive(zone);
+    setActivated(prev => new Set([...prev, zone]));
+  };
+
+  const zoneColors = {
+    head: "#c84b3a", chest: "#e05050", throat: "#cc7a3a",
+    stomach: "#e09a3a", arms: "#a86030", legs: "#8b7030"
+  };
+
+  const getOpacity = (zone) => activated.has(zone) ? '1' : '0.35';
+
+  return (
+    <div className="activity-card">
+      <div className="activity-label">✦ SOMATIC MAPPING</div>
+      <div className="activity-title">Where Does Anger Live?</div>
+      <div className="activity-desc">
+        Research shows we experience emotions as distinct physical patterns (Nummenmaa et al., 2014). Tap the body regions where you most feel anger or tension.
+      </div>
+
+      <div className="body-map-wrap">
+        <svg width="180" height="320" viewBox="0 0 180 320" fill="none">
+          {/* Head */}
+          <ellipse cx="90" cy="38" rx="32" ry="35"
+            fill={zoneColors.head} opacity={getOpacity('head')}
+            className="body-zone" onClick={() => tap('head')} />
+          {/* Neck / throat */}
+          <rect x="78" y="70" width="24" height="22" rx="6"
+            fill={zoneColors.throat} opacity={getOpacity('throat')}
+            className="body-zone" onClick={() => tap('throat')} />
+          {/* Torso / chest */}
+          <ellipse cx="90" cy="135" rx="46" ry="52"
+            fill={zoneColors.chest} opacity={getOpacity('chest')}
+            className="body-zone" onClick={() => tap('chest')} />
+          {/* Stomach */}
+          <ellipse cx="90" cy="188" rx="38" ry="26"
+            fill={zoneColors.stomach} opacity={getOpacity('stomach')}
+            className="body-zone" onClick={() => tap('stomach')} />
+          {/* Left arm */}
+          <ellipse cx="38" cy="148" rx="18" ry="46"
+            fill={zoneColors.arms} opacity={getOpacity('arms')}
+            className="body-zone" onClick={() => tap('arms')} />
+          {/* Right arm */}
+          <ellipse cx="142" cy="148" rx="18" ry="46"
+            fill={zoneColors.arms} opacity={getOpacity('arms')}
+            className="body-zone" onClick={() => tap('arms')} />
+          {/* Left leg */}
+          <ellipse cx="72" cy="268" rx="22" ry="48"
+            fill={zoneColors.legs} opacity={getOpacity('legs')}
+            className="body-zone" onClick={() => tap('legs')} />
+          {/* Right leg */}
+          <ellipse cx="108" cy="268" rx="22" ry="48"
+            fill={zoneColors.legs} opacity={getOpacity('legs')}
+            className="body-zone" onClick={() => tap('legs')} />
+          {/* Activated glow rings */}
+          {[...activated].map(zone => {
+            const cx_map = { head:90, chest:90, throat:90, stomach:90, arms:90, legs:90 };
+            const cy_map = { head:38, chest:135, throat:81, stomach:188, arms:148, legs:268 };
+            return null; // Keep simple for performance
+          })}
+        </svg>
+
+        <div className="heat-legend">
+          <div className="heat-dot" style={{background:'rgba(255,255,255,0.2)'}}></div>
+          <span>untouched</span>
+          <div className="heat-dot" style={{background:'#c84b3a',marginLeft:8}}></div>
+          <span>activated</span>
+        </div>
+
+        <div className="zone-desc">
+          {active ? (
+            <>
+              <strong style={{color:'#f0e6d3'}}>{BODY_ZONES[active].label}:</strong>{' '}
+              <span>{BODY_ZONES[active].desc}</span>
+            </>
+          ) : (
+            <em style={{color:'#7a9a8a'}}>Tap the body areas where you feel anger or tension…</em>
+          )}
+        </div>
+
+        {activated.size >= 2 && !done && (
+          <div style={{width:'100%'}}>
+            <div style={{background:'rgba(62,184,154,0.1)', border:'1px solid rgba(62,184,154,0.2)', borderRadius:12, padding:'12px 14px', fontSize:13, color:'#b8e8d4', lineHeight:1.6, marginBottom:12}}>
+              🔬 <strong>Somatic awareness</strong> is the first step to regulation. By locating sensation, you shift from being <em>consumed</em> by anger to being a <em>witness</em> of it — this alone reduces intensity (van der Kolk, 2014).
+            </div>
+            <button className="btn btn-teal btn-full" onClick={() => { setDone(true); onComplete(); }}>
+              I've mapped my anger body ✓
+            </button>
+          </div>
+        )}
+        {done && <div style={{color:'#3eb89a', fontSize:13, textAlign:'center'}}>✓ Somatic map complete</div>}
+      </div>
+    </div>
+  );
+}
+
+const BREATH_TYPES = [
+  { label: "4-7-8 Calm", phases: [{name:"Inhale",dur:4},{name:"Hold",dur:7},{name:"Exhale",dur:8}], desc:"Activates parasympathetic; counters adrenaline surge" },
+  { label: "Box Breath", phases: [{name:"Inhale",dur:4},{name:"Hold",dur:4},{name:"Exhale",dur:4},{name:"Rest",dur:4}], desc:"Navy SEAL technique for acute stress" },
+  { label: "Physiological Sigh", phases: [{name:"Inhale",dur:2},{name:"Inhale+",dur:1},{name:"Long Exhale",dur:6}], desc:"Stanford research — fastest way to downregulate (Huberman 2022)" },
+];
+
+function BreathingActivity({ onComplete }) {
+  const [typeIdx, setTypeIdx] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [phaseIdx, setPhaseIdx] = useState(0);
+  const [count, setCount] = useState(0);
+  const [cycles, setCycles] = useState(0);
+  const [done, setDone] = useState(false);
+  const timerRef = useRef(null);
+  const bt = BREATH_TYPES[typeIdx];
+
+  const startBreath = () => { setRunning(true); setPhaseIdx(0); setCount(0); setCycles(0); };
+  const stop = () => { setRunning(false); clearInterval(timerRef.current); };
+
+  useEffect(() => {
+    if (!running) return;
+    timerRef.current = setInterval(() => {
+      setCount(c => {
+        const phase = bt.phases[phaseIdx];
+        if (c + 1 >= phase.dur) {
+          setPhaseIdx(pi => {
+            const next = (pi + 1) % bt.phases.length;
+            if (next === 0) setCycles(cy => {
+              const nc = cy + 1;
+              if (nc >= 4) { setRunning(false); setDone(true); onComplete(); }
+              return nc;
+            });
+            return next;
+          });
+          return 0;
+        }
+        return c + 1;
+      });
+    }, 1000);
+    return () => clearInterval(timerRef.current);
+  }, [running, phaseIdx, bt]);
+
+  const phase = bt.phases[phaseIdx];
+  const phaseClass = phase?.name.toLowerCase().replace(/[^a-z]/g,'') || 'inhale';
+
+  return (
+    <div className="activity-card">
+      <div className="activity-label">✦ NERVOUS SYSTEM RESET</div>
+      <div className="activity-title">The 90-Second Reset</div>
+      <div className="activity-desc">
+        Jill Bolte Taylor's research shows that the physiological surge of anger lasts just 90 seconds. After that, it's thoughts keeping it alive. Slow breathing interrupts this loop by activating the vagus nerve.
+      </div>
+
+      <div className="breath-selector mb16" style={{marginBottom:12}}>
+        {BREATH_TYPES.map((t, i) => (
+          <button key={i} className={`breath-type-btn ${typeIdx===i?'active':''}`}
+            onClick={() => { setTypeIdx(i); setRunning(false); setCount(0); setPhaseIdx(0); }}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div style={{fontSize:12, color:'#7a9a8a', textAlign:'center', marginBottom:16, fontStyle:'italic'}}>
+        {BREATH_TYPES[typeIdx].desc}
+      </div>
+
+      <div className="breath-wrap">
+        <div className="breath-circle-outer">
+          <div className="breath-ring" style={{width:190,height:190}}></div>
+          <div className="breath-ring" style={{width:210,height:210,animationDelay:'0.5s'}}></div>
+          <div className={`breath-circle ${running ? phaseClass : ''}`}
+            onClick={running ? stop : startBreath}>
+            {running ? (
+              <>
+                <div className="breath-phase">{phase.name}</div>
+                <div className="breath-count">{phase.dur - count}</div>
+              </>
+            ) : (
+              <div className="breath-phase" style={{fontSize:14}}>{done ? "✓ Done" : "Tap to\nbegin"}</div>
+            )}
+          </div>
+        </div>
+        {running && (
+          <div className="breath-cycles">Cycle {cycles + 1} of 4</div>
+        )}
+        <div className="breath-instruction">
+          {running
+            ? phase.name === "Inhale" || phase.name === "Inhale+" ? "Breathe in slowly through your nose…"
+              : phase.name.includes("Exhale") ? "Long, slow exhale through your mouth…"
+              : "Hold gently…"
+            : done ? "Your nervous system is calmer now." : "4 cycles will take about 1–2 minutes."}
+        </div>
+        {!running && !done && (
+          <button className="btn btn-primary" onClick={startBreath}>Begin Breathing Exercise</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function EFTActivity({ onComplete }) {
+  const [pointIdx, setPointIdx] = useState(0);
+  const [taps, setTaps] = useState(0);
+  const [tappedPoints, setTappedPoints] = useState(new Set());
+  const [done, setDone] = useState(false);
+  const TARGET_TAPS = 7;
+  const point = EFT_POINTS[pointIdx];
+
+  const tap = () => {
+    const next = taps + 1;
+    setTaps(next);
+    if (next >= TARGET_TAPS) {
+      const nextSet = new Set([...tappedPoints, point.id]);
+      setTappedPoints(nextSet);
+      if (pointIdx + 1 < EFT_POINTS.length) {
+        setPointIdx(p => p + 1);
+        setTaps(0);
+      } else {
+        setDone(true);
+        onComplete();
+      }
+    }
+  };
+
+  return (
+    <div className="activity-card">
+      <div className="activity-label">✦ EFT TAPPING SEQUENCE</div>
+      <div className="activity-title">Release the Charge</div>
+      <div className="activity-desc">
+        EFT (Emotional Freedom Technique) uses acupressure tapping to reduce cortisol by up to 43% (Church et al., 2012). Tap each point 7 times while repeating the affirmation.
+      </div>
+
+      {!done ? (
+        <>
+          <div className="eft-affirmation">{point.affirmation}</div>
+
+          <div style={{display:'flex', gap:12, alignItems:'center', marginBottom:16}}>
+            <div style={{fontSize:40}}>{point.emoji}</div>
+            <div>
+              <div style={{fontFamily:"'Playfair Display', serif", fontSize:18, fontWeight:600, color:'#f0e6d3'}}>{point.name}</div>
+              <div style={{fontSize:12, color:'#7a9a8a', fontStyle:'italic'}}>{point.loc}</div>
+              <div style={{fontSize:11, color:'#e09a3a', fontFamily:"'DM Mono', monospace", marginTop:4}}>
+                Point {pointIdx + 1} of {EFT_POINTS.length}
+              </div>
+            </div>
+          </div>
+
+          <div className="eft-tap-counter" style={{marginBottom:16}}>
+            {[...Array(TARGET_TAPS)].map((_, i) => (
+              <div key={i} className={`tap-pip ${i < taps ? 'filled' : ''}`}></div>
+            ))}
+          </div>
+
+          <button className="btn btn-primary btn-full" onClick={tap}
+            style={{fontSize:18, padding:'16px', letterSpacing:1}}>
+            TAP ({TARGET_TAPS - taps} more)
+          </button>
+
+          <div style={{marginTop:16}}>
+            <div className="eft-point-list" style={{maxHeight:180, overflowY:'auto'}}>
+              {EFT_POINTS.map((p, i) => (
+                <div key={p.id}
+                  className={`eft-point ${i === pointIdx ? 'active' : ''} ${tappedPoints.has(p.id) ? 'tapped' : ''}`}
+                  style={{padding:'8px 12px'}}>
+                  <div className="eft-dot">{tappedPoints.has(p.id) ? '✓' : p.emoji}</div>
+                  <div>
+                    <div className="eft-point-name" style={{fontSize:13}}>{p.name}</div>
+                    <div className="eft-point-loc">{p.loc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : (
+        <div style={{textAlign:'center'}}>
+          <div style={{fontSize:48, marginBottom:12}}>✨</div>
+          <div style={{fontFamily:"'Playfair Display', serif", fontSize:22, fontWeight:700, marginBottom:8}}>Full Sequence Complete</div>
+          <div style={{fontSize:13, color:'#7a9a8a', lineHeight:1.7}}>
+            You've tapped all {EFT_POINTS.length} points. Research shows cortisol levels drop measurably after a single EFT session. Notice any shift in how you feel — even subtle changes count.
+          </div>
+          <div style={{background:'rgba(139,111,181,0.15)', border:'1px solid rgba(139,111,181,0.3)', borderRadius:12, padding:14, marginTop:16, fontSize:13, color:'#c8a8f0', lineHeight:1.6}}>
+            💜 EFT works by sending calming signals through the amygdala (the brain's threat-detection centre), reducing emotional arousal while processing the feeling — not suppressing it.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CBTActivity({ onComplete }) {
+  const [step, setStep] = useState(0);
+  const [situation, setSituation] = useState('');
+  const [hotThought, setHotThought] = useState('');
+  const [distortions, setDistortions] = useState(new Set());
+  const [evidence, setEvidence] = useState('');
+  const [balanced, setBalanced] = useState('');
+  const [saved, setSaved] = useState(false);
+
+  const toggleD = (d) => {
+    const next = new Set(distortions);
+    next.has(d) ? next.delete(d) : next.add(d);
+    setDistortions(next);
+  };
+
+  const steps = [
+    {
+      title: "The Triggering Situation",
+      content: (
+        <div className="thought-step">
+          <label>BRIEFLY DESCRIBE WHAT HAPPENED</label>
+          <textarea rows={3} value={situation} onChange={e => setSituation(e.target.value)}
+            placeholder="E.g. My partner didn't reply for 3 hours…" />
+          <div style={{marginTop:8, fontSize:12, color:'#7a9a8a', fontStyle:'italic', lineHeight:1.5}}>
+            Just the facts — what a camera would record. No interpretations yet.
+          </div>
+        </div>
+      ),
+      valid: situation.length > 5,
+    },
+    {
+      title: "The Hot Thought",
+      content: (
+        <div className="thought-step">
+          <label>WHAT THOUGHT MADE YOU ANGRIEST? (Rate 0–100%)</label>
+          <textarea rows={2} value={hotThought} onChange={e => setHotThought(e.target.value)}
+            placeholder="E.g. 'They don't respect me at all' (85%)" />
+          <div style={{marginTop:12, fontSize:12, color:'#e09a3a', fontFamily:'DM Mono', marginBottom:6}}>WHICH THINKING TRAPS APPLY?</div>
+          <div className="distortion-chips">
+            {DISTORTIONS.map(d => (
+              <button key={d} className={`distortion-chip ${distortions.has(d)?'selected':''}`} onClick={() => toggleD(d)}>{d}</button>
+            ))}
+          </div>
+        </div>
+      ),
+      valid: hotThought.length > 5,
+    },
+    {
+      title: "Examine the Evidence",
+      content: (
+        <div>
+          <div style={{background:'rgba(200,75,58,0.1)', border:'1px solid rgba(200,75,58,0.2)', borderRadius:10, padding:12, fontSize:13, color:'#f8b8b8', marginBottom:12, lineHeight:1.6}}>
+            📋 Hot thought: <em>"{hotThought}"</em>
+          </div>
+          <div className="thought-step">
+            <label>EVIDENCE AGAINST THIS THOUGHT</label>
+            <textarea rows={3} value={evidence} onChange={e => setEvidence(e.target.value)}
+              placeholder="What facts contradict this story? What would a trusted friend say?" />
+          </div>
+        </div>
+      ),
+      valid: evidence.length > 10,
+    },
+    {
+      title: "A Balanced Perspective",
+      content: (
+        <div>
+          <div className="thought-step">
+            <label>WRITE A MORE BALANCED, REALISTIC THOUGHT</label>
+            <textarea rows={3} value={balanced} onChange={e => setBalanced(e.target.value)}
+              placeholder="E.g. 'They may be busy. One missed reply doesn't define how they feel about me.'" />
+          </div>
+          {balanced.length > 10 && (
+            <div className="cbt-result mt12">
+              <div className="cbt-result-title">🌿 Cognitive Reframe</div>
+              <p>You shifted from <em style={{color:'#ff9999'}}>"{hotThought}"</em> to a more grounded perspective. This doesn't invalidate your feelings — it gives your thinking brain a chance to work with your emotional brain.</p>
+              {distortions.size > 0 && <p style={{marginTop:8}}>Traps identified: <strong style={{color:'#f0b865'}}>{[...distortions].join(', ')}</strong>. Naming these weakens their power.</p>}
+            </div>
+          )}
+        </div>
+      ),
+      valid: balanced.length > 10,
+    },
+  ];
+
+  const current = steps[step];
+
+  return (
+    <div className="activity-card">
+      <div className="activity-label">✦ COGNITIVE RESTRUCTURING</div>
+      <div className="activity-title">Thought Challenging</div>
+      <div className="activity-desc">
+        The CBT Thought Record: anger often comes from distorted interpretations. This exercise helps you examine and update the stories fuelling your anger.
+      </div>
+
+      <div style={{display:'flex', gap:6, marginBottom:20}}>
+        {steps.map((s, i) => (
+          <div key={i} style={{flex:1, height:4, borderRadius:100, background: i < step ? '#3eb89a' : i === step ? '#e09a3a' : '#1e3d2c'}}></div>
+        ))}
+      </div>
+
+      <div style={{fontFamily:"'Playfair Display', serif", fontSize:16, fontWeight:600, color:'#f0e6d3', marginBottom:16}}>
+        Step {step + 1}: {current.title}
+      </div>
+
+      {current.content}
+
+      <div style={{display:'flex', gap:8, marginTop:16}}>
+        {step > 0 && <button className="btn btn-outline btn-sm" onClick={() => setStep(s => s-1)}>← Back</button>}
+        {step < steps.length - 1 ? (
+          <button className="btn btn-primary" style={{flex:1}} disabled={!current.valid}
+            onClick={() => setStep(s => s+1)}>
+            Continue →
+          </button>
+        ) : (
+          <button className="btn btn-teal" style={{flex:1}} disabled={!current.valid || saved}
+            onClick={() => { setSaved(true); onComplete(); }}>
+            {saved ? '✓ Saved' : 'Complete Record ✓'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RAINActivity({ onComplete }) {
+  const [step, setStep] = useState(0);
+  const [responses, setResponses] = useState(['', '', '', '']);
+  const [done, setDone] = useState(false);
+  const s = RAIN_STEPS[step];
+
+  const update = (val) => {
+    const next = [...responses];
+    next[step] = val;
+    setResponses(next);
+  };
+
+  const advance = () => {
+    if (step < RAIN_STEPS.length - 1) {
+      setStep(s => s + 1);
+    } else {
+      setDone(true);
+      onComplete();
+    }
+  };
+
+  if (done) return (
+    <div className="activity-card">
+      <div className="activity-label">✦ RAIN COMPLETE</div>
+      <div style={{textAlign:'center', padding:'20px 0'}}>
+        <div style={{fontSize:48, marginBottom:12}}>🌈</div>
+        <div style={{fontFamily:"'Playfair Display', serif", fontSize:22, fontWeight:700, marginBottom:12}}>
+          You moved through the <span style={{color:'#e09a3a', fontStyle:'italic'}}>rain</span>
+        </div>
+        <div style={{fontSize:13, color:'#7a9a8a', lineHeight:1.7, marginBottom:16}}>
+          RAIN is a practice, not a cure. Every time you go through it, you strengthen neural pathways associated with emotional regulation and self-compassion (Brach, 2020; Neff, 2011).
+        </div>
+        {responses.map((r, i) => r && (
+          <div key={i} style={{background:'rgba(255,255,255,0.04)', borderRadius:10, padding:'10px 14px', marginBottom:6, textAlign:'left'}}>
+            <div style={{fontSize:10, color:'#e09a3a', fontFamily:'DM Mono', letterSpacing:1, marginBottom:4}}>{RAIN_STEPS[i].letter} — {RAIN_STEPS[i].word.toUpperCase()}</div>
+            <div style={{fontSize:13, color:'#c8d8d0', fontStyle:'italic'}}>"{r}"</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="activity-card">
+      <div className="activity-label">✦ RAIN MINDFULNESS</div>
+      <div className="activity-title">Practice RAIN</div>
+      <div className="activity-desc">A guided mindfulness process from Tara Brach, validated by compassion-focused therapy research.</div>
+
+      <div className="rain-step-nav">
+        {RAIN_STEPS.map((rs, i) => (
+          <div key={i} className={`rain-nav-dot ${i === step ? 'active' : i < step ? 'done' : ''}`}></div>
+        ))}
+      </div>
+
+      <div className="rain-card-inner">
+        <div className="rain-letter">{s.letter}</div>
+        <div style={{fontSize:10, color:'#e09a3a', fontFamily:'DM Mono', letterSpacing:2, marginBottom:6}}>
+          {s.letter} — {s.word.toUpperCase()}
+        </div>
+        <div className="rain-step-title">{s.title}</div>
+        <div className="rain-step-body">{s.body}</div>
+        <div className="rain-prompt">{s.prompt}</div>
+        <textarea className="rain-input" value={responses[step]} onChange={e => update(e.target.value)}
+          placeholder={s.placeholder} rows={3} />
+      </div>
+
+      <button className="btn btn-primary btn-full mt16"
+        disabled={responses[step].length < 3}
+        onClick={advance}>
+        {step < RAIN_STEPS.length - 1 ? `Next: ${RAIN_STEPS[step+1].letter} — ${RAIN_STEPS[step+1].word} →` : 'Complete RAIN ✓'}
+      </button>
+    </div>
+  );
+}
+
+function UrgeSurfingActivity({ onComplete }) {
+  const [active, setActive] = useState(false);
+  const [intensity, setIntensity] = useState(7);
+  const [history, setHistory] = useState([7]);
+  const [observations, setObservations] = useState('');
+  const [done, setDone] = useState(false);
+  const intervalRef = useRef(null);
+  const [elapsed, setElapsed] = useState(0);
+
+  const start = () => {
+    setActive(true);
+    setHistory([intensity]);
+    setElapsed(0);
+    intervalRef.current = setInterval(() => {
+      setElapsed(e => e + 1);
+    }, 1000);
+  };
+
+  const record = () => {
+    setHistory(h => [...h, intensity]);
+  };
+
+  const finish = () => {
+    clearInterval(intervalRef.current);
+    setActive(false);
+    setDone(true);
+    onComplete();
+  };
+
+  useEffect(() => () => clearInterval(intervalRef.current), []);
+
+  const intensityColor = intensity > 7 ? '#c84b3a' : intensity > 4 ? '#e09a3a' : '#3eb89a';
+  const pct = (intensity / 10) * 100;
+
+  // Generate simple wave SVG
+  const generateWave = () => {
+    const pts = history.map((v, i) => {
+      const x = history.length < 2 ? 50 : (i / (history.length - 1)) * 280 + 20;
+      const y = 110 - (v / 10) * 90;
+      return `${x},${y}`;
+    }).join(' ');
+    return pts;
+  };
+
+  return (
+    <div className="activity-card">
+      <div className="activity-label">✦ DBT DISTRESS TOLERANCE</div>
+      <div className="activity-title">Urge Surfing</div>
+      <div className="activity-desc">
+        Alan Marlatt's breakthrough insight: every urge/impulse peaks and passes like a wave — usually within 5–15 minutes. You don't have to act it out. You can surf it.
+      </div>
+
+      <div style={{textAlign:'center', marginBottom:12}}>
+        <div className="urge-intensity-num" style={{color: intensityColor}}>{intensity}</div>
+        <div style={{fontSize:12, color:'#7a9a8a', marginBottom:8}}>Current Intensity (1–10)</div>
+        <div className="urge-slider-wrap">
+          <input type="range" min="1" max="10" value={intensity}
+            onChange={e => { setIntensity(Number(e.target.value)); if(active) record(); }}
+            className="urge-slider" style={{'--val': `${(intensity-1)/9*100}%`}} />
+          <div className="urge-label"><span>1 — calm</span><span>10 — explosive</span></div>
+        </div>
+      </div>
+
+      {!active && !done && (
+        <div style={{marginBottom:16}}>
+          <div style={{background:'rgba(255,255,255,0.04)', borderRadius:10, padding:12, fontSize:13, color:'#a0b8a8', lineHeight:1.6}}>
+            Set your current intensity above, then start the exercise. Observe the urge. Move the slider as it changes. Your only job is to <em>not act on the anger</em> — just watch it.
+          </div>
+          <button className="btn btn-primary btn-full mt16" onClick={start}>
+            Start Surfing 🏄
+          </button>
+        </div>
+      )}
+
+      {active && (
+        <>
+          <div style={{background:'var(--bg2)', borderRadius:12, padding:12, marginBottom:12}}>
+            <svg width="100%" height="120" viewBox="0 0 320 120">
+              <defs>
+                <linearGradient id="waveGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={intensityColor} stopOpacity="0.8"/>
+                  <stop offset="100%" stopColor={intensityColor} stopOpacity="0.1"/>
+                </linearGradient>
+              </defs>
+              {history.length > 1 && (
+                <>
+                  <polyline points={generateWave()} fill="none" stroke={intensityColor} strokeWidth="2.5" strokeLinejoin="round"/>
+                  <polygon points={`${generateWave()} 300,110 20,110`} fill="url(#waveGrad)" opacity="0.3"/>
+                </>
+              )}
+              {history.length === 1 && (
+                <circle cx="20" cy={110 - (history[0]/10)*90} r="5" fill={intensityColor}/>
+              )}
+            </svg>
+            <div style={{textAlign:'center', fontSize:11, color:'#7a9a8a', fontFamily:'DM Mono'}}>
+              {Math.floor(elapsed/60).toString().padStart(2,'0')}:{(elapsed%60).toString().padStart(2,'0')} — move slider as intensity changes
+            </div>
+          </div>
+
+          <div style={{background:'rgba(62,184,154,0.08)', borderRadius:10, padding:10, fontSize:12, color:'#8ae0c0', lineHeight:1.6, marginBottom:12}}>
+            🌊 <strong>Just observe.</strong> Notice the sensation. It will peak. It will pass. You are bigger than this wave.
+          </div>
+
+          <button className="btn btn-teal btn-full" onClick={finish}>
+            I surfed the wave ✓
+          </button>
+        </>
+      )}
+
+      {done && (
+        <div>
+          <div style={{background:'rgba(62,184,154,0.12)', border:'1px solid rgba(62,184,154,0.3)', borderRadius:12, padding:14, marginBottom:12}}>
+            <div style={{fontFamily:"'Playfair Display', serif", fontSize:16, marginBottom:6, color:'#3eb89a'}}>Wave Surfed 🏄</div>
+            <div style={{fontSize:13, color:'#a0d8c8', lineHeight:1.6}}>
+              Peak intensity: <strong>{Math.max(...history)}</strong> → Final: <strong>{history[history.length-1]}</strong>. You proved the wave passes.
+            </div>
+          </div>
+          <div className="thought-step">
+            <label>WHAT DID YOU NOTICE?</label>
+            <textarea rows={2} value={observations} onChange={e => setObservations(e.target.value)}
+              placeholder="What happened as you watched the urge? Did it change?"/>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AssertiveActivity({ onComplete }) {
+  const [feeling, setFeeling] = useState('');
+  const [behaviour, setBehaviour] = useState('');
+  const [need, setNeed] = useState('');
+  const [request, setRequest] = useState('');
+  const [generated, setGenerated] = useState(false);
+
+  const canGenerate = feeling && behaviour && need && request;
+
+  const iStatement = `When you ${behaviour || '____'}, I feel ${feeling || '____'} because I need ${need || '____'}. Would you be willing to ${request || '____'}?`;
+
+  return (
+    <div className="activity-card">
+      <div className="activity-label">✦ NONVIOLENT COMMUNICATION</div>
+      <div className="activity-title">Build Your I-Statement</div>
+      <div className="activity-desc">
+        Marshall Rosenberg's NVC model transforms anger into clear, compassionate assertion. Instead of blame ("You always ignore me!") we state observation + feeling + need + request.
+      </div>
+
+      <div style={{background:'rgba(224,154,58,0.08)', border:'1px solid rgba(224,154,58,0.2)', borderRadius:12, padding:14, marginBottom:20, fontSize:13, color:'#f0d8a0', lineHeight:1.8}}>
+        <em>When you <strong>[behaviour]</strong>, I feel <strong>[feeling]</strong> because I need <strong>[need]</strong>. Would you be willing to <strong>[request]</strong>?</em>
+      </div>
+
+      <div className="thought-step">
+        <label>THE SPECIFIC BEHAVIOUR (observable, no judgment)</label>
+        <input value={behaviour} onChange={e => setBehaviour(e.target.value)}
+          placeholder="e.g. interrupt me during conversations" />
+      </div>
+      <div className="thought-step">
+        <label>YOUR FEELING (own it — not 'I feel you're wrong')</label>
+        <input value={feeling} onChange={e => setFeeling(e.target.value)}
+          placeholder="e.g. frustrated, hurt, dismissed, anxious" />
+      </div>
+      <div className="thought-step">
+        <label>YOUR UNDERLYING NEED</label>
+        <input value={need} onChange={e => setNeed(e.target.value)}
+          placeholder="e.g. to be heard, to feel respected, to have space" />
+      </div>
+      <div className="thought-step">
+        <label>A SPECIFIC, DOABLE REQUEST</label>
+        <input value={request} onChange={e => setRequest(e.target.value)}
+          placeholder="e.g. wait until I finish before responding" />
+      </div>
+
+      {canGenerate && (
+        <div className="comm-result mt12">
+          <div className="comm-result-label">✦ YOUR I-STATEMENT</div>
+          <p>"{iStatement}"</p>
+          <div style={{marginTop:12, fontSize:12, color:'#7a9a8a', lineHeight:1.6, fontStyle:'italic'}}>
+            This statement is assertive (not aggressive), direct (not passive), and empowering (not blaming). Practice saying it aloud.
+          </div>
+        </div>
+      )}
+
+      <button className="btn btn-primary btn-full mt16" disabled={!canGenerate || generated}
+        onClick={() => { setGenerated(true); onComplete(); }}>
+        {generated ? '✓ Complete' : 'Save My I-Statement'}
+      </button>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+//  MODULE SCREEN
+// ═══════════════════════════════════════════════════════
+
+const MODULE_INTROS = {
+  iceberg: {
+    title: "Anger is a Secondary Emotion",
+    body: [
+      "Primary emotions are the raw, immediate responses to experience — fear, hurt, shame, loneliness. Secondary emotions arise in reaction to those primaries. Anger is one of the most common secondary emotions.",
+      "We often jump straight to anger because it feels safer and more powerful than the vulnerable feelings underneath. Anger is energising; shame is deflating. But staying in secondary anger means never getting to what actually hurts.",
+      "EFT pioneer Leslie Greenberg describes anger as an 'instrumental' or 'secondary' emotion that 'obscures the softer, more vulnerable feelings'. When we identify what's actually underneath, healing becomes possible.",
+    ],
+  },
+  bodymap: {
+    title: "Anger Lives in the Body",
+    body: [
+      "Anger isn't just a thought — it's a full-body physiological event. The amygdala fires, cortisol and adrenaline flood the bloodstream, heart rate spikes, muscles tense.",
+      "Finnish neuroscientist Lauri Nummenmaa's landmark 2014 study showed that emotional states create consistent, body-specific activation patterns across cultures. Anger consistently activates the upper body, especially chest and arms.",
+      "Learning to notice WHERE you feel anger in your body — before you react — is the foundation of all emotional regulation. You can't regulate what you can't feel.",
+    ],
+  },
+  breathing: {
+    title: "The 90-Second Biology of Anger",
+    body: [
+      "Neuroanatomist Jill Bolte Taylor discovered that the physiological cascade of an emotion lasts just 90 seconds. The chemical surge is triggered, peaks, and clears in a minute and a half. After that, only thoughts keep it alive.",
+      "Slow, extended exhalation activates the parasympathetic nervous system via the vagus nerve — effectively hitting the 'off switch' on the sympathetic stress response. This is known as respiratory sinus arrhythmia.",
+      "Andrew Huberman's 2022 research at Stanford identified the 'physiological sigh' (double inhale through nose + long exhale through mouth) as the fastest known self-administered technique to reduce acute physiological stress.",
+    ],
+  },
+  eft: {
+    title: "EFT: Tapping the Threat System",
+    body: [
+      "Emotional Freedom Technique (EFT) combines cognitive exposure (thinking about the distressing event) with acupressure tapping on meridian endpoints. The tapping sends calming signals to the amygdala, interrupting the conditioned fear/anger response.",
+      "A 2012 randomised controlled trial by Church et al. found that EFT reduced cortisol by an average of 24% (versus 14% in control groups). A 2019 meta-analysis of 14 RCTs found large effect sizes for anxiety, depression, and PTSD.",
+      "The setup phrase ('Even though I feel this anger, I deeply and completely accept myself') simultaneously holds the problem AND introduces self-acceptance — reducing the psychological resistance that keeps emotions stuck.",
+    ],
+  },
+  cbt: {
+    title: "The Stories We Tell About Anger",
+    body: [
+      "Aaron Beck's cognitive model shows that emotions are driven not by events themselves, but by our interpretations of them. Two people experience the same event; one becomes furious, one laughs — because they have different automatic thoughts.",
+      "Common cognitive distortions in anger include: mind-reading ('they did it on purpose'), personalisation ('this is about me'), should statements ('they should know better'), and magnification ('this is completely unacceptable').",
+      "The CBT Thought Record is one of the most empirically validated interventions in psychology. A 2021 meta-analysis found it reduces emotional intensity by 40–60% across disorders when practiced regularly.",
+    ],
+  },
+  rain: {
+    title: "Mindfulness Doesn't Mean Calm",
+    body: [
+      "A common misconception is that mindfulness means suppressing or transcending anger. RAIN, developed by Tara Brach, takes the opposite approach: you turn <em>toward</em> the anger with curiosity and compassion.",
+      "Acceptance and Commitment Therapy (ACT) research confirms that emotional suppression ('don't be angry') paradoxically increases emotional intensity. Acceptance and labelling ('I notice I'm feeling anger') reduces amygdala activation (Lieberman et al., 2007).",
+      "Self-compassion researcher Kristin Neff found that people who respond to their own pain with kindness (rather than self-judgment) recover from anger episodes faster, make better decisions, and report higher wellbeing.",
+    ],
+  },
+  urge: {
+    title: "You Are Not Your Anger",
+    body: [
+      "Psychologist Alan Marlatt developed Urge Surfing during addiction treatment, discovering that urges are not commands — they're sensations that rise and fall. The same principle applies to anger impulses.",
+      "DBT (Dialectical Behaviour Therapy) research shows that when people observe urges without acting on them, the urges become shorter and less intense over time. You are quite literally retraining your nervous system.",
+      "Modern neuroscience confirms that a 6-second pause before reacting changes which brain circuits are recruited. Below 6 seconds, the amygdala drives behaviour. After 6 seconds, the prefrontal cortex can participate.",
+    ],
+  },
+  assertive: {
+    title: "Anger as Information, Not Weapon",
+    body: [
+      "Anger, understood properly, is a valid signal that a boundary has been crossed or a need is unmet. The goal is not to eliminate anger but to <em>express it effectively</em>.",
+      "Marshall Rosenberg's Nonviolent Communication (NVC) provides a four-part framework for turning anger into clear, compassionate communication: Observation + Feeling + Need + Request.",
+      "Research on assertiveness training shows that learning to express anger directly and clearly (rather than passively or aggressively) reduces anger frequency, improves relationships, and increases self-esteem (Speed et al., 2018).",
+    ],
+  },
+};
+
+// ═══════════════════════════════════════════════════════
+//  APP
+// ═══════════════════════════════════════════════════════
+
+export default function AngerApp() {
+  const [screen, setScreen] = useState('home');
+  const [activeModule, setActiveModule] = useState(null);
+  const [completed, setCompleted] = useState(new Set());
+
+  const openModule = (mod) => { setActiveModule(mod); setScreen('module'); };
+  const goHome = () => { setScreen('home'); setActiveModule(null); };
+  const markComplete = () => { setCompleted(prev => new Set([...prev, activeModule.id])); };
+
+  const progress = Math.round((completed.size / MODULES.length) * 100);
+
+  const ACTIVITY_MAP = {
+    iceberg: IcebergActivity,
+    bodymap: BodyMapActivity,
+    breathing: BreathingActivity,
+    eft: EFTActivity,
+    cbt: CBTActivity,
+    rain: RAINActivity,
+    urge: UrgeSurfingActivity,
+    assertive: AssertiveActivity,
+  };
+
+  return (
+    <>
+      <style>{STYLES}</style>
+      <div className="app-wrap">
+        {screen === 'home' && (
+          <>
+            <div className="home-hero">
+              <span className="flame-icon">🔥</span>
+              <h1 className="home-title">
+                Working<br/>with <span>Anger</span>
+              </h1>
+              <p className="home-sub">
+                A science-based course blending CBT, mindfulness, EFT, and somatic therapy. Not to suppress anger — but to understand, transform, and use it.
+              </p>
+              <div style={{marginBottom:4}}>
+                <div className="progress-bar-wrap">
+                  <div className="progress-bar-fill" style={{width:`${progress}%`}}></div>
+                </div>
+                <div className="progress-label">{completed.size} of {MODULES.length} modules complete · {progress}%</div>
+              </div>
+            </div>
+
+            <div style={{padding:'4px 24px 12px', display:'flex', flexWrap:'wrap', gap:8}}>
+              {[{label:'EFT',c:'#8b6fb5'},{label:'CBT',c:'#4a8fcc'},{label:'Mindfulness',c:'#3eb89a'},{label:'Somatic',c:'#e09a3a'},{label:'NVC',c:'#6ab8d4'}].map(t => (
+                <div key={t.label} style={{fontSize:11, padding:'4px 10px', borderRadius:100, background:`rgba(${t.c.replace('#','').match(/../g).map(x=>parseInt(x,16)).join(',')},0.15)`, border:`1px solid ${t.c}44`, color:t.c, fontFamily:'DM Mono'}}>
+                  {t.label}
+                </div>
+              ))}
+            </div>
+
+            <div className="modules-section">
+              <div className="section-label">— 8 Modules</div>
+              {MODULES.map((mod) => {
+                const isCompleted = completed.has(mod.id);
+                return (
+                  <div key={mod.id}
+                    className={`module-card ${isCompleted ? 'completed' : ''}`}
+                    onClick={() => openModule(mod)}>
+                    <div className="module-icon" style={{background: mod.bg}}>
+                      {mod.icon}
+                    </div>
+                    <div className="module-text">
+                      <div className="module-num">MODULE {mod.num}</div>
+                      <div className="module-name">{mod.name}</div>
+                      <div className="module-desc">{mod.desc}</div>
+                      <div className="module-time" style={{marginTop:4}}>{mod.time} · {mod.research}</div>
+                    </div>
+                    <div className="module-badge">
+                      {isCompleted ? '✅' : '→'}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {screen === 'module' && activeModule && (() => {
+          const intro = MODULE_INTROS[activeModule.activity];
+          const ActivityComp = ACTIVITY_MAP[activeModule.activity];
+          const isCompleted = completed.has(activeModule.id);
+
+          return (
+            <>
+              <div className="header">
+                <button className="header-back" onClick={goHome}>←</button>
+                <div>
+                  <div className="header-title">{activeModule.name}</div>
+                  <div className="header-sub">Module {activeModule.num} · {activeModule.time}</div>
+                </div>
+                {isCompleted && <div style={{marginLeft:'auto', fontSize:18}}>✅</div>}
+              </div>
+
+              <div className="screen scroll-content">
+                <div style={{background: activeModule.bg, border:`1px solid ${activeModule.color}33`, borderRadius:16, padding:'16px 20px', marginBottom:20}}>
+                  <div style={{fontSize:10, color: activeModule.color, fontFamily:'DM Mono', letterSpacing:2, marginBottom:6}}>
+                    RESEARCH BASIS
+                  </div>
+                  <div style={{fontSize:11, color:'rgba(240,230,211,0.7)'}}>{activeModule.research}</div>
+                </div>
+
+                <div className="module-intro">
+                  <h2 className="module-intro-title" style={{fontSize:20}}>
+                    {intro.title.split(' ').slice(0,2).join(' ')} <span style={{fontStyle:'italic'}}>
+                    {intro.title.split(' ').slice(2).join(' ')}</span>
+                  </h2>
+                  {intro.body.map((p, i) => (
+                    <p key={i} dangerouslySetInnerHTML={{__html: p}}/>
+                  ))}
+                </div>
+
+                <ActivityComp onComplete={markComplete} />
+
+                {isCompleted && (
+                  <div className="completion-card">
+                    <div className="completion-icon">🌿</div>
+                    <h3 className="completion-title">Module Complete</h3>
+                    <p className="completion-body">
+                      You've engaged with {activeModule.name}. Consistent practice with these tools rewires neural pathways — every session matters.
+                    </p>
+                    <button className="btn btn-outline btn-sm mt12" onClick={goHome}>← Back to Course</button>
+                  </div>
+                )}
+              </div>
+            </>
+          );
+        })()}
+      </div>
+    </>
+  );
+}
