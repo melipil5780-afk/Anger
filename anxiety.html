@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Working with anger · Innershadow</title>
+  <style>
+    /* ================================================================
+    INNERSHADOW — COMPLETE DESIGN SYSTEM (integrated)
+    ================================================================ */
+
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+    :root {
+      /* -- Backgrounds ----------------------------------------------- */
+      --bg-dark:            #0a0f1e;
+      --bg-card:            rgba(12, 18, 34, 0.97);
+      --bg-card-light:      rgba(255, 255, 255, 0.04);
+      --bg-card-medium:     rgba(255, 255, 255, 0.07);
+      --bg-card-dark:       rgba(10, 15, 30, 0.45);
+      --bg-input:           rgba(30, 41, 59, 0.5);
+      --bg-input-focus:     rgba(30, 41, 59, 0.8);
+
+      /* -- Borders --------------------------------------------------- */
+      --border-subtle:      rgba(255, 255, 255, 0.06);
+      --border-soft:        rgba(255, 255, 255, 0.10);
+      --border-softer:      rgba(255, 255, 255, 0.15);
+      --border-medium:      rgba(255, 255, 255, 0.20);
+
+      /* -- Primary — Teal -------------------------------------------- */
+      --teal:               #0d9488;
+      --teal-dark:          #0a7c6e;
+      --teal-light:         #14b8a6;
+      --teal-glow:          rgba(13, 148, 136, 0.35);
+      --teal-glow-soft:     rgba(13, 148, 136, 0.15);
+      --teal-bg:            rgba(13, 148, 136, 0.10);
+      --teal-bg-strong:     rgba(13, 148, 136, 0.18);
+      --teal-border:        rgba(13, 148, 136, 0.30);
+      --teal-border-strong: rgba(13, 148, 136, 0.50);
+      --text-teal:          #5eead4;
+      --text-teal-dim:      #2dd4bf;
+
+      /* -- Accent — Amber -------------------------------------------- */
+      --amber:              #d97706;
+      --amber-dark:         #b45309;
+      --amber-light:        #f59e0b;
+      --amber-glow:         rgba(217, 119, 6, 0.35);
+      --amber-glow-soft:    rgba(217, 119, 6, 0.15);
+      --amber-bg:           rgba(217, 119, 6, 0.10);
+      --amber-bg-strong:    rgba(217, 119, 6, 0.18);
+      --amber-border:       rgba(217, 119, 6, 0.30);
+      --amber-border-strong:rgba(217, 119, 6, 0.50);
+      --text-amber:         #fbbf24;
+      --text-amber-dim:     #f59e0b;
+
+      /* -- Danger — Red ---------------------------------------------- */
+      --red:                #dc2626;
+      --red-bg:             rgba(220, 38, 38, 0.10);
+      --red-bg-strong:      rgba(220, 38, 38, 0.18);
+      --red-border:         rgba(220, 38, 38, 0.35);
+      --red-border-strong:  rgba(220, 38, 38, 0.55);
+      --text-red:           #fca5a5;
+      --text-red-dim:       #f87171;
+
+      /* -- Success — Emerald ----------------------------------------- */
+      --emerald:            #10b981;
+      --emerald-bg:         rgba(16, 185, 129, 0.15);
+      --emerald-border:     rgba(16, 185, 129, 0.35);
+      --text-emerald:       #6ee7b7;
+
+      /* -- Text ------------------------------------------------------ */
+      --text-primary:       #f1f5f9;
+      --text-secondary:     #94a3b8;
+      --text-muted:         #475569;
+      --text-dim:           #334155;
+      --text-faint:         #1e293b;
+
+      /* -- Gradients ------------------------------------------------- */
+      --gradient-main:      linear-gradient(135deg, #0d9488, #d97706);
+      --gradient-teal:      linear-gradient(135deg, #0d9488, #0a7c6e);
+      --gradient-amber:     linear-gradient(135deg, #d97706, #b45309);
+      --gradient-red:       linear-gradient(135deg, #dc2626, #b91c1c);
+      --gradient-subtle:    linear-gradient(135deg, rgba(13,148,136,0.12), rgba(217,119,6,0.08));
+      --gradient-card:      linear-gradient(135deg, rgba(30,41,59,0.65), rgba(15,23,42,0.45));
+
+      /* -- Shadows --------------------------------------------------- */
+      --shadow-sm:          0 2px 8px rgba(0,0,0,0.25);
+      --shadow-md:          0 8px 24px rgba(0,0,0,0.35);
+      --shadow-lg:          0 16px 40px rgba(0,0,0,0.40);
+      --shadow-card:        0 25px 50px -12px rgba(0,0,0,0.45);
+      --shadow-teal:        0 10px 25px rgba(13,148,136,0.25);
+      --shadow-teal-lg:     0 20px 40px rgba(13,148,136,0.30);
+      --shadow-amber:       0 10px 25px rgba(217,119,6,0.25);
+
+      /* -- Blur orbs ------------------------------------------------- */
+      --blur-teal:          rgba(13, 148, 136, 0.08);
+      --blur-amber:         rgba(217, 119, 6, 0.07);
+      --blur-radius:        140px;
+
+      /* -- Typography ------------------------------------------------ */
+      --font-display:       'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-body:          'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* -- Spacing --------------------------------------------------- */
+      --space-xs:           0.25rem;
+      --space-sm:           0.5rem;
+      --space-md:           0.75rem;
+      --space-lg:           1rem;
+      --space-xl:           1.25rem;
+      --space-2xl:          1.5rem;
+      --space-3xl:          2rem;
+
+      /* -- Radius ---------------------------------------------------- */
+      --radius-sm:          0.5rem;
+      --radius-md:          0.75rem;
+      --radius-lg:          1rem;
+      --radius-xl:          1.25rem;
+      --radius-2xl:         1.5rem;
+      --radius-full:        9999px;
+
+      /* -- Transitions ----------------------------------------------- */
+      --transition-fast:    all 0.15s ease;
+      --transition-base:    all 0.25s ease;
+      --transition-slow:    all 0.4s ease;
+      --transition-spring:  all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* -- Z-index --------------------------------------------------- */
+      --z-base:             1;
+      --z-card:             10;
+      --z-nav:              100;
+      --z-modal:            500;
+      --z-toast:            900;
+      --z-overlay:          1000;
+    }
+
+    /* === RESET & BASE === */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-body);
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: touch;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: var(--text-teal);
+      text-decoration: none;
+      transition: var(--transition-fast);
+    }
+    a:hover {
+      color: var(--text-teal-dim);
+      text-decoration: underline;
+    }
+
+    img, svg { display: block; max-width: 100%; }
+
+    button {
+      font-family: var(--font-body);
+      cursor: pointer;
+      border: none;
+      background: none;
+      -webkit-appearance: none;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      font-family: var(--font-body);
+      font-size: 16px;
+      -webkit-appearance: none;
+    }
+
+    /* Hide scrollbars globally — scrolling still works */
+    ::-webkit-scrollbar { display: none; }
+    * { scrollbar-width: none; -ms-overflow-style: none; }
+
+    /* The centered phone-width container */
+    .app-shell {
+      width: 100%;
+      max-width: 28rem;
+      height: 100vh;
+      height: -webkit-fill-available;
+      margin: 0 auto;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    /* Scrollable main area inside the shell */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      z-index: var(--z-card);
+    }
+
+    /* Content padding — respects safe areas */
+    .app-content {
+      padding: var(--space-lg) var(--space-xl);
+      padding-top: max(var(--space-lg), env(safe-area-inset-top));
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    /* Background atmosphere orbs */
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-orb--teal {
+      top: -8%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28rem;
+      height: 28rem;
+      background: var(--blur-teal);
+      filter: blur(var(--blur-radius));
+      animation: pulse-orb 5s ease-in-out infinite;
+    }
+    .bg-orb--amber {
+      bottom: -8%;
+      right: -8%;
+      width: 22rem;
+      height: 22rem;
+      background: var(--blur-amber);
+      filter: blur(100px);
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    .display-xl {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+    .display-lg {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .display-md {
+      font-family: var(--font-display);
+      font-size: 1.625rem;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+    .display-sm {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; font-family: var(--font-display); }
+    h2 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; font-family: var(--font-display); }
+    h3 { font-size: 1.125rem; font-weight: 600; }
+    h4 { font-size: 1rem;     font-weight: 600; }
+    h5 { font-size: 0.9375rem; font-weight: 500; }
+    h6 { font-size: 0.875rem;  font-weight: 500; }
+
+    .text-display { font-family: var(--font-display); }
+    .text-italic  { font-style: italic; }
+    .text-xl  { font-size: 1.25rem;   line-height: 1.5; }
+    .text-lg  { font-size: 1.125rem;  line-height: 1.6; }
+    .text-md  { font-size: 1rem;      line-height: 1.6; }
+    .text-sm  { font-size: 0.9375rem; line-height: 1.6; }
+    .text-xs  { font-size: 0.875rem;  line-height: 1.5; }
+    .text-2xs { font-size: 0.8125rem; line-height: 1.5; }
+    .text-3xs { font-size: 0.75rem;   line-height: 1.5; }
+
+    .text-primary   { color: var(--text-primary); }
+    .text-secondary { color: var(--text-secondary); }
+    .text-muted     { color: var(--text-muted); }
+    .text-teal      { color: var(--text-teal); }
+    .text-amber     { color: var(--text-amber); }
+    .text-red       { color: var(--text-red); }
+    .text-emerald   { color: var(--text-emerald); }
+
+    .font-600 { font-weight: 600; }
+    .font-700 { font-weight: 700; }
+    .text-center { text-align: center; }
+
+    .text-gradient {
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--gradient-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: var(--space-2xl);
+      margin-bottom: var(--space-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .card--teal {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+    }
+    .card--amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+    .card--red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+    .card--glass {
+      background: var(--bg-card-light);
+      border-color: var(--border-softer);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .card--gradient {
+      background: var(--gradient-subtle);
+      border-color: var(--teal-border);
+    }
+    .card--hero {
+      background: linear-gradient(135deg,
+        rgba(13,148,136,0.15),
+        rgba(217,119,6,0.12));
+      border-color: var(--teal-border);
+      text-align: center;
+      padding: var(--space-3xl) var(--space-2xl);
+    }
+    .card--accent-teal {
+      border-left: 4px solid var(--teal);
+      background: var(--teal-bg);
+      border-top-color: var(--teal-border);
+      border-right-color: var(--teal-border);
+      border-bottom-color: var(--teal-border);
+    }
+    .card--sm {
+      padding: var(--space-lg);
+      border-radius: var(--radius-lg);
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+      width: 100%;
+      padding: var(--space-lg) var(--space-xl);
+      min-height: 52px;
+      border-radius: var(--radius-lg);
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition-spring);
+      -webkit-appearance: none;
+      touch-action: manipulation;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.15s ease;
+    }
+    .btn:active::after {
+      background: rgba(255,255,255,0.08);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn--primary {
+      background: var(--gradient-main);
+      box-shadow: var(--shadow-teal);
+    }
+    .btn--primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-teal-lg);
+      transform: translateY(-2px);
+    }
+    .btn--secondary {
+      background: var(--teal);
+      box-shadow: var(--shadow-teal);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--teal-dark);
+      transform: translateY(-2px);
+    }
+    .btn--tertiary {
+      background: var(--amber);
+      box-shadow: var(--shadow-amber);
+    }
+    .btn--tertiary:hover:not(:disabled) {
+      background: var(--amber-dark);
+      transform: translateY(-2px);
+    }
+    .btn--ghost {
+      background: var(--bg-card-light);
+      border: 1px solid var(--border-softer);
+      color: var(--text-primary);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background: var(--bg-card-medium);
+      border-color: var(--border-medium);
+    }
+    .btn--danger {
+      background: var(--red);
+    }
+    .btn--danger:hover:not(:disabled) {
+      background: #b91c1c;
+      transform: translateY(-2px);
+    }
+    .btn--sm {
+      padding: var(--space-md) var(--space-lg);
+      font-size: 0.9375rem;
+      min-height: 44px;
+    }
+    .btn--xs {
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      min-height: 36px;
+      border-radius: var(--radius-md);
+    }
+    .btn--full { width: 100%; }
+
+    /* ===== FORM ELEMENTS ===== */
+    .form-group { margin-bottom: var(--space-xl); }
+    .form-label {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: var(--space-sm);
+    }
+    .form-input {
+      width: 100%;
+      padding: var(--space-md) var(--space-lg);
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-family: var(--font-body);
+      transition: var(--transition-base);
+    }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-input:focus {
+      outline: none;
+      background: var(--bg-input-focus);
+      border-color: var(--teal-border-strong);
+      box-shadow: 0 0 0 3px var(--teal-glow-soft);
+    }
+    .form-textarea {
+      width: 100%;
+      padding: var(--space-md) var(--space-lg);
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-family: var(--font-body);
+      line-height: 1.6;
+      min-height: 80px;
+      resize: vertical;
+      transition: var(--transition-base);
+    }
+    .form-textarea:focus {
+      outline: none;
+      background: var(--bg-input-focus);
+      border-color: var(--teal-border-strong);
+      box-shadow: 0 0 0 3px var(--teal-glow-soft);
+    }
+
+    /* Range slider */
+    .form-range {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: var(--radius-full);
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    .form-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--teal);
+      cursor: pointer;
+      box-shadow: var(--shadow-teal);
+      transition: var(--transition-fast);
+    }
+    .form-range::-webkit-slider-thumb:active {
+      transform: scale(1.2);
+      background: var(--teal-light);
+    }
+
+    /* ===== PROGRESS ===== */
+    .progress-dots {
+      display: flex;
+      gap: var(--space-xs);
+    }
+    .progress-dot {
+      flex: 1;
+      height: 0.375rem;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: var(--radius-full);
+      transition: background 0.4s ease;
+    }
+    .progress-dot--active {
+      background: var(--gradient-main);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+    .progress-bar__fill {
+      height: 100%;
+      background: var(--gradient-main);
+      border-radius: var(--radius-full);
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ===== MODULE HEADER ===== */
+    .module-header {
+      background: var(--gradient-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: var(--space-lg) var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+    .module-header__row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-md);
+    }
+    .module-header__back {
+      width: 2.25rem;
+      height: 2.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: var(--text-primary);
+      background: var(--bg-card-light);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition-fast);
+      border: 1px solid var(--border-soft);
+    }
+    .module-header__back:active {
+      transform: scale(0.92);
+      background: var(--bg-card-medium);
+    }
+    .module-header__title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: center;
+      flex: 1;
+      padding: 0 var(--space-sm);
+      line-height: 1.3;
+    }
+
+    /* ===== PATHWAY CARD / MODULE ITEM ===== */
+    .module-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      padding: var(--space-lg) var(--space-xl);
+      background: var(--bg-card-light);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-sm);
+      cursor: pointer;
+      transition: var(--transition-spring);
+    }
+    .module-item:hover {
+      border-color: var(--teal-border);
+      background: var(--teal-bg);
+      transform: translateX(2px);
+    }
+    .module-item:active {
+      transform: scale(0.98);
+    }
+    .module-item--completed {
+      border-color: var(--teal-border);
+    }
+    .module-item__num {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--bg-card-medium);
+      color: var(--text-secondary);
+    }
+    .module-item--completed .module-item__num {
+      background: var(--teal-bg-strong);
+      color: var(--text-teal);
+    }
+    .module-item__body { flex: 1; min-width: 0; }
+    .module-item__title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 0.15rem;
+    }
+    .module-item__sub {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+    .module-item__status { font-size: 1rem; flex-shrink: 0; }
+
+    /* ===== INSIGHT BOX / QUOTE ===== */
+    .insight-box {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+    .insight-box__title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-amber);
+      margin-bottom: var(--space-sm);
+    }
+    .quote-block {
+      background: var(--bg-card-light);
+      border-left: 3px solid var(--teal);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: var(--space-lg) var(--space-xl);
+      font-style: italic;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ===== EMOTION CHIPS (iceberg) ===== */
+    .emotion-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card-medium);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-full);
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 4px;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      user-select: none;
+    }
+    .emotion-chip:hover {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+    }
+    .emotion-chip.selected {
+      background: var(--teal-bg-strong);
+      border-color: var(--teal-border-strong);
+      color: var(--text-teal);
+    }
+
+    /* ===== BODY MAP ZONES ===== */
+    .body-zone { transition: opacity 0.2s; cursor: pointer; }
+
+    /* ===== BREATHING CIRCLE ===== */
+    .breath-circle-outer {
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .breath-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      opacity: 0.3;
+      animation: ripple 3s ease-in-out infinite;
+    }
+    @keyframes ripple {
+      0%, 100% { transform: scale(1); opacity: 0.3; }
+      50% { transform: scale(1.15); opacity: 0.1; }
+    }
+    .breath-circle {
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, var(--teal-light), var(--teal), #0a7c6e);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      box-shadow: 0 0 40px var(--teal-glow);
+      transition: transform 0.5s ease;
+      cursor: pointer;
+    }
+    .breath-circle.inhale { transform: scale(1.25); box-shadow: 0 0 60px var(--teal-glow); }
+    .breath-circle.exhale { transform: scale(0.85); }
+    .breath-phase { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: #fff; }
+    .breath-count { font-size: 32px; font-weight: 700; color: #fff; font-family: 'DM Mono', monospace; }
+
+    /* ===== EFT TAPPING ===== */
+    .eft-point {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg-card-light);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      border: 2px solid var(--border-soft);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .eft-point.active { border-color: var(--teal-border-strong); background: var(--teal-bg-strong); }
+    .eft-point.tapped { border-color: var(--teal-border); background: var(--teal-bg); }
+    .eft-dot {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--bg-card-medium);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .eft-point.active .eft-dot { background: var(--teal); }
+
+    /* ===== CBT DISTORTION CHIPS ===== */
+    .distortion-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .distortion-chip.selected {
+      background: var(--teal-bg-strong);
+      border-color: var(--teal-border-strong);
+      color: var(--text-teal);
+    }
+
+    /* ===== RAIN STEP ===== */
+    .rain-nav-dot {
+      flex: 1; height: 4px; border-radius: var(--radius-full);
+      background: var(--bg-card-medium);
+      transition: background 0.3s;
+    }
+    .rain-nav-dot.active { background: var(--teal); }
+    .rain-nav-dot.done { background: var(--teal-border-strong); }
+    .rain-letter {
+      font-size: 64px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--teal);
+      line-height: 1;
+      margin-bottom: 8px;
+      opacity: 0.15;
+      position: absolute;
+      top: -10px;
+      right: 20px;
+    }
+    .rain-prompt {
+      background: var(--bg-card-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      font-style: italic;
+      border-left: 2px solid var(--teal);
+    }
+
+    /* ===== URGE SURFING ===== */
+    .urge-intensity-num {
+      font-size: 48px;
+      font-family: 'DM Mono', monospace;
+      font-weight: 700;
+      text-align: center;
+      margin: 8px 0;
+      transition: color 0.3s;
+    }
+
+    /* ===== ASSERTIVE RESULT ===== */
+    .comm-result {
+      background: var(--teal-bg);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1px solid var(--teal-border);
+      margin-top: 12px;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes pulse-orb {
+      0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+    }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fade-in 0.3s ease-out; }
+
+    /* ===== UTILITY ===== */
+    .w-full { width: 100%; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-md { gap: var(--space-md); }
+    .gap-lg { gap: var(--space-lg); }
+    .mt16 { margin-top: var(--space-lg); }
+    .mb16 { margin-bottom: var(--space-lg); }
+    .p16 { padding: var(--space-lg); }
+    .text-center { text-align: center; }
+    .relative { position: relative; }
+    .pointer { cursor: pointer; }
+
+    /* Desktop — show as phone in center */
+    @media (min-width: 640px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #060a14;
+        padding: 1.5rem;
+      }
+      .app-shell {
+        height: 844px;
+        max-height: 92vh;
+        border-radius: 2.5rem;
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card),
+                    0 0 0 1px rgba(255,255,255,0.04);
+        overflow: hidden;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  (function() {
+    // ========== DATA ==========
+    const MODULES = [
+      { id: 1, num: "01", name: "What's Really Going On", desc: "Anger is often just the surface — find out what's underneath", icon: "🧊", color: "#0d9488", bg: "rgba(13,148,136,0.15)", time: "8 min", activity: "iceberg" },
+      { id: 2, num: "02", name: "Where You Feel It", desc: "Notice where anger shows up in your body", icon: "🫀", color: "#0d9488", bg: "rgba(13,148,136,0.15)", time: "6 min", activity: "bodymap" },
+      { id: 3, num: "03", name: "A Quick Calm-Down", desc: "Simple breathing that calms your body in under 2 minutes", icon: "🌊", color: "#0d9488", bg: "rgba(13,148,136,0.15)", time: "7 min", activity: "breathing" },
+      { id: 4, num: "04", name: "Tapping to Let Go", desc: "Use gentle tapping to release tension held in your body", icon: "👆", color: "#0d9488", bg: "rgba(13,148,136,0.15)", time: "10 min", activity: "eft" },
+      { id: 5, num: "05", name: "Challenging Your Thoughts", desc: "Question the story your mind is telling you", icon: "🧠", color: "#0d9488", bg: "rgba(13,148,136,0.15)", time: "12 min", activity: "cbt" },
+      { id: 6, num: "06", name: "Sit With It — Don't Fight It", desc: "A gentle way to face anger instead of running from it", icon: "🌧️", color: "#0d9488", bg: "rgba(13,148,136,0.15)", time: "10 min", activity: "rain" },
+      { id: 7, num: "07", name: "Wait It Out", desc: "Watch the urge to act out — and let it pass on its own", icon: "🏄", color: "#0d9488", bg: "rgba(13,148,136,0.15)", time: "8 min", activity: "urge" },
+      { id: 8, num: "08", name: "Say It Without Blowing Up", desc: "Express how you feel clearly — without attacking anyone", icon: "🗣️", color: "#0d9488", bg: "rgba(13,148,136,0.15)", time: "10 min", activity: "assertive" },
+    ];
+
+    const UNDER_EMOTIONS = [
+      { emoji: "😔", label: "Hurt", desc: "Someone's words or actions caused you pain" },
+      { emoji: "😨", label: "Scared", desc: "Feeling unsafe, out of control, or threatened" },
+      { emoji: "😞", label: "Ashamed", desc: "Feeling judged, embarrassed, or not good enough" },
+      { emoji: "😢", label: "Sad", desc: "Grieving a loss — a relationship, hope, or dream" },
+      { emoji: "😤", label: "Powerless", desc: "Feeling trapped, dismissed, or unheard" },
+      { emoji: "🫤", label: "Rejected", desc: "Feeling left out, abandoned, or unwanted" },
+      { emoji: "😟", label: "Betrayed", desc: "Someone broke your trust or let you down" },
+      { emoji: "😓", label: "Worn Out", desc: "Too depleted to cope — running on empty" },
+    ];
+
+    const BODY_ZONES = {
+      head:    { label: "Head & Jaw",       desc: "Tension headaches, jaw clenching, grinding teeth — anger tightens the face and skull." },
+      chest:   { label: "Chest & Heart",    desc: "A racing heart or tight chest. When you're angry, your body speeds up as if preparing for a fight." },
+      throat:  { label: "Throat",           desc: "The urge to yell, or a tight, choked feeling — like words are trapped." },
+      stomach: { label: "Stomach & Gut",    desc: "That hot, churning feeling in your belly. Strong emotions are often felt here first." },
+      arms:    { label: "Arms & Hands",     desc: "Fists clenching, shaking, or the urge to push or throw. Your arms get ready to act." },
+      legs:    { label: "Legs & Feet",      desc: "Restless, wanting to pace or storm off. Your legs prepare to run or stomp." },
+    };
+
+    const EFT_POINTS = [
+      { id:"kc",     emoji:"✋", name:"Side of Hand",    loc:"The padded edge below your little finger",  affirmation:"Even though I feel this anger right now, I'm okay, and I accept how I feel." },
+      { id:"top",    emoji:"👆", name:"Top of Head",     loc:"The very centre of your head",              affirmation:"All this anger inside me…" },
+      { id:"eb",     emoji:"👁️", name:"Eyebrow",         loc:"The inner corner of your eyebrow",          affirmation:"I'm so angry right now." },
+      { id:"se",     emoji:"👁️", name:"Side of Eye",     loc:"The outer edge of your eye socket",         affirmation:"This tight, hot feeling in me." },
+      { id:"ue",     emoji:"😤", name:"Under Eye",       loc:"The top of your cheekbone, below the eye",  affirmation:"Part of me just wants to explode." },
+      { id:"un",     emoji:"👃", name:"Under Nose",      loc:"The small groove above your upper lip",     affirmation:"What if I could let some of this go?" },
+      { id:"chin",   emoji:"🫢", name:"Chin",            loc:"The little dip below your lower lip",       affirmation:"Maybe I don't have to hold onto all of this." },
+      { id:"cb",     emoji:"🫁", name:"Collarbone",      loc:"Just below your collarbone, near the middle", affirmation:"My body can let this go." },
+      { id:"ua",     emoji:"💪", name:"Under Arm",       loc:"About 4 inches below your armpit",          affirmation:"I'm safe. I can get through this." },
+      { id:"wrists", emoji:"🫱", name:"Inner Wrists",    loc:"Tap your wrists gently together",           affirmation:"Peace. I'm letting go of what I don't need." },
+    ];
+
+    const DISTORTIONS = [
+      "All-or-nothing thinking", "Assuming the worst", "Reading minds", "Blaming others",
+      "'Should' statements", "Making it personal", "Ignoring the good", "Emotional reasoning",
+    ];
+
+    const RAIN_STEPS = [
+      { letter: "R", word: "Recognise", title: "Name what you're feeling", body: "Don't try to change anything yet. Just look inward and put a name to what's happening. Naming a feeling — even just saying 'I'm angry' — actually helps calm the part of your brain driving it.", prompt: "Take a breath. What's happening inside you right now? Try starting with: 'I notice that I feel…'", placeholder: "I notice that I feel…" },
+      { letter: "A", word: "Allow", title: "Let it be there", body: "Fighting your anger often makes it stronger. Instead, try giving yourself permission to feel it. You're not agreeing with it — you're just not struggling against it. That's where relief starts.", prompt: "Quietly say to yourself: 'It's okay that I feel this way. I'm allowed to feel angry.' What changes when you stop fighting it?", placeholder: "When I stopped fighting it, I noticed…" },
+      { letter: "I", word: "Investigate", title: "Get curious about it", body: "Anger is usually trying to tell you something — a boundary was crossed, a need wasn't met, or something hurt more than you showed. Ask yourself what it's really about.", prompt: "Gently ask: 'What am I actually needing right now? What's this anger protecting? Is there something softer underneath — like hurt or fear?'", placeholder: "What I really need is…" },
+      { letter: "N", word: "Nurture", title: "Be kind to yourself", body: "The last step is treating yourself the way you'd treat a good friend who was hurting. This isn't weakness — it's how we actually start to heal and settle down after being upset.", prompt: "Put a hand on your heart if it feels right. What does the hurt, angry part of you most need to hear? Say it gently to yourself.", placeholder: "What I need to hear right now is…" },
+    ];
+
+    const BREATH_TYPES = [
+      { label:"4-7-8",           phases:[{name:"Breathe In",dur:4},{name:"Hold",dur:7},{name:"Breathe Out",dur:8}], desc:"A tried-and-tested way to calm down quickly" },
+      { label:"Box Breathing",   phases:[{name:"Breathe In",dur:4},{name:"Hold",dur:4},{name:"Breathe Out",dur:4},{name:"Rest",dur:4}], desc:"Equal counts — good for steadying the mind" },
+      { label:"Double Inhale",   phases:[{name:"Breathe In",dur:2},{name:"Sniff More",dur:1},{name:"Long Out",dur:6}], desc:"A sharp double inhale then long exhale — fastest stress relief" },
+    ];
+
+    const MODULE_INTROS = {
+      iceberg: { title: "Anger Is Often Not the Real Feeling", body: [ "Have you ever snapped at someone and then realised, later, that you were actually hurt or scared? That's because anger often covers up softer feelings that feel harder to show.", "Think of anger like the tip of an iceberg — it's what sticks out above the water. But underneath, hidden from view, there's usually something else: sadness, fear, embarrassment, or feeling unheard.", "The good news is that when you find what's really going on underneath, it becomes much easier to actually deal with it — instead of just letting the anger keep driving." ] },
+      bodymap: { title: "Your Body Feels Anger Too", body: [ "Anger isn't just something that happens in your head. It's a full physical experience — your heart beats faster, your muscles tighten, your stomach churns. These are real, bodily changes.", "Research has shown that people feel anger in very similar places in their bodies, regardless of where they're from. The chest, jaw, fists, and stomach are the most common spots.", "Learning to notice these physical signs — before you react — is one of the most powerful anger skills you can build. You can't manage what you can't feel." ] },
+      breathing: { title: "Anger Fades Fast — If You Let It", body: [ "Here's something surprising: the physical wave of anger in your body only lasts about 90 seconds. After that, the only thing keeping it going is your thoughts — replaying what happened, imagining what you should have said.", "Slow, deep breathing is one of the simplest and most effective ways to interrupt this cycle. When you breathe out slowly and fully, it tells your brain and body that you're safe — and the alarm starts to switch off.", "You don't need to be calm before you start. Just start breathing, and the calm will follow." ] },
+      eft: { title: "Letting Tension Out Through Tapping", body: [ "EFT (Emotional Freedom Technique) — often called 'tapping' — is a simple method where you gently tap on certain spots on your body while saying supportive phrases to yourself.", "It might sound unusual, but multiple studies have found it genuinely reduces stress hormones and helps with anxiety, anger, and trauma. One study found a 24% drop in the main stress hormone after a single session.", "Think of it like pressing a reset button on your nervous system. You're not ignoring what happened — you're releasing the physical charge it left in your body." ] },
+      cbt: { title: "It's Not Just What Happened — It's What You Think About It", body: [ "Two people can experience the exact same situation and one gets furious, the other barely reacts. The difference isn't the event — it's the story each person tells themselves about it.", "When we're angry, our thoughts tend to go to extremes: 'They always do this', 'Nobody respects me', 'This always happens to me'. These are called thinking traps — and they make anger much worse than it needs to be.", "This exercise helps you slow down, look at those thoughts honestly, and find a version that's fairer and more helpful. It won't dismiss your feelings — it'll just give you more to work with." ] },
+      rain: { title: "Facing Anger Instead of Fighting It", body: [ "A lot of us deal with anger by either pushing it down ('I'm fine') or letting it explode. RAIN is a different approach — you turn toward the feeling with curiosity rather than avoiding or acting on it.", "It sounds simple, but it goes against most of our instincts. We're taught to push difficult feelings away. Turning toward them — calmly, without judgment — is actually how they lose their grip on us.", "RAIN stands for Recognise, Allow, Investigate, Nurture. Each step takes just a minute or two, but together they can completely change how you relate to a difficult feeling." ] },
+      urge: { title: "You Don't Have to Act on Every Feeling", body: [ "When anger is strong, it feels like you have to do something — say something, slam something, storm off. But that urge to act is just a feeling, and like all feelings, it passes.", "Researchers who studied cravings and impulses found that urges work like waves — they build up, reach a peak, and then naturally go down on their own, usually within 5–15 minutes.", "This exercise teaches you to ride that wave without being swept away by it. Each time you do this, you build up a little more space between the feeling and your reaction." ] },
+      assertive: { title: "There's a Difference Between Blowing Up and Speaking Up", body: [ "Many people deal with anger in one of two ways: they either explode (say things they regret) or they go quiet (bottle it up until it bursts later). Neither actually works.", "The middle path is assertiveness — saying exactly how you feel, clearly and calmly, without attacking the other person. It sounds obvious, but most of us were never taught how.", "The exercise below walks you through a simple four-part formula that turns your anger into a clear, honest message. It protects your feelings AND the relationship." ] },
+    };
+
+    // ========== REACT SIMULATION (vanilla js with state) ==========
+    const root = document.getElementById('root');
+    let screen = 'home';
+    let activeModule = null;
+    let completed = new Set();
+
+    function render() {
+      const progress = Math.round((completed.size / MODULES.length) * 100);
+
+      if (screen === 'home') {
+        root.innerHTML = `
+          <div class="app-shell">
+            <div class="app-main">
+              <div class="app-content">
+                <!-- ORBS -->
+                <div class="bg-orb bg-orb--teal"></div>
+                <div class="bg-orb bg-orb--amber"></div>
+
+                <!-- HERO -->
+                <div class="card--hero" style="margin-bottom: var(--space-xl);">
+                  <div style="font-size: 48px; margin-bottom: var(--space-md);">🔥</div>
+                  <h1 class="display-md" style="margin-bottom: var(--space-sm);">Working with<br><span class="text-gradient">Anger</span></h1>
+                  <p class="text-sm text-secondary" style="max-width: 320px; margin: 0 auto;">
+                    Eight short, practical sessions to help you understand your anger — and what to do with it.
+                  </p>
+                  <div style="margin-top: var(--space-lg);">
+                    <div class="progress-bar" style="margin-bottom: var(--space-xs);">
+                      <div class="progress-bar__fill" style="width: ${progress}%;"></div>
+                    </div>
+                    <div class="text-3xs text-secondary">${completed.size} of ${MODULES.length} sessions · ${progress}%</div>
+                  </div>
+                </div>
+
+                <!-- MODULE LIST -->
+                <div style="margin-top: var(--space-lg);">
+                  <div class="text-2xs text-teal" style="margin-bottom: var(--space-md);">— 8 SESSIONS</div>
+                  ${MODULES.map(mod => {
+                    const isCompleted = completed.has(mod.id);
+                    return `
+                      <div class="module-item ${isCompleted ? 'module-item--completed' : ''}" data-module-id="${mod.id}">
+                        <div class="module-item__num">${mod.num}</div>
+                        <div class="module-item__body">
+                          <div class="module-item__title">${mod.name}</div>
+                          <div class="module-item__sub">${mod.desc}</div>
+                          <div class="text-3xs text-muted" style="margin-top: 4px;">${mod.time}</div>
+                        </div>
+                        <div class="module-item__status">${isCompleted ? '✅' : '→'}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        // attach module click listeners
+        document.querySelectorAll('.module-item').forEach(el => {
+          el.addEventListener('click', (e) => {
+            const id = parseInt(el.dataset.moduleId);
+            activeModule = MODULES.find(m => m.id === id);
+            screen = 'module';
+            render();
+          });
+        });
+      } else if (screen === 'module' && activeModule) {
+        const intro = MODULE_INTROS[activeModule.activity];
+        const isCompleted = completed.has(activeModule.id);
+        const activity = activeModule.activity;
+
+        // common activity renderers (simplified versions matching Innershadow styles)
+        function renderActivity() {
+          if (activity === 'iceberg') {
+            return `<div class="card--teal card--sm">
+              <div class="text-2xs text-teal" style="margin-bottom: var(--space-sm);">✦ ACTIVITY</div>
+              <h3 class="display-sm" style="margin-bottom: var(--space-md);">The Emotion Iceberg</h3>
+              <p class="text-sm text-secondary" style="margin-bottom: var(--space-lg);">Anger is usually what people see — but underneath it, there's almost always something else going on. Tap any feelings below that ring true for you.</p>
+              <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;">
+                ${UNDER_EMOTIONS.map(e => `<span class="emotion-chip">${e.emoji} ${e.label}</span>`).join('')}
+              </div>
+              <button class="btn btn--primary btn--full mt16">I see what's really going on ✓</button>
+            </div>`;
+          }
+          if (activity === 'bodymap') {
+            return `<div class="card--teal card--sm">
+              <div class="text-2xs text-teal" style="margin-bottom: var(--space-sm);">✦ ACTIVITY</div>
+              <h3 class="display-sm" style="margin-bottom: var(--space-md);">Feel It in Your Body</h3>
+              <p class="text-sm text-secondary" style="margin-bottom: var(--space-lg);">Tap the areas where you feel anger or tension.</p>
+              <svg width="180" height="320" viewBox="0 0 180 320" style="margin: 0 auto; display: block;">
+                <ellipse cx="90" cy="38" rx="32" ry="35" fill="var(--teal)" opacity="0.5" class="body-zone" />
+                <rect x="78" y="70" width="24" height="22" rx="6" fill="var(--teal)" opacity="0.5" />
+                <ellipse cx="90" cy="135" rx="46" ry="52" fill="var(--teal)" opacity="0.5" />
+                <ellipse cx="90" cy="188" rx="38" ry="26" fill="var(--teal)" opacity="0.5" />
+                <ellipse cx="38" cy="148" rx="18" ry="46" fill="var(--teal)" opacity="0.5" />
+                <ellipse cx="142" cy="148" rx="18" ry="46" fill="var(--teal)" opacity="0.5" />
+                <ellipse cx="72" cy="268" rx="22" ry="48" fill="var(--teal)" opacity="0.5" />
+                <ellipse cx="108" cy="268" rx="22" ry="48" fill="var(--teal)" opacity="0.5" />
+              </svg>
+              <button class="btn btn--secondary btn--full mt16">I've found where I feel it ✓</button>
+            </div>`;
+          }
+          if (activity === 'breathing') {
+            return `<div class="card--teal card--sm">
+              <div class="text-2xs text-teal" style="margin-bottom: var(--space-sm);">✦ ACTIVITY</div>
+              <h3 class="display-sm" style="margin-bottom: var(--space-md);">Quick Calm-Down Breathing</h3>
+              <div class="breath-circle-outer" style="margin: 0 auto;">
+                <div class="breath-circle inhale">
+                  <div class="breath-phase">Breathe In</div>
+                  <div class="breath-count">4</div>
+                </div>
+              </div>
+              <button class="btn btn--primary btn--full mt16">Start Breathing</button>
+            </div>`;
+          }
+          if (activity === 'eft') {
+            return `<div class="card--teal card--sm">
+              <div class="text-2xs text-teal" style="margin-bottom: var(--space-sm);">✦ ACTIVITY</div>
+              <h3 class="display-sm" style="margin-bottom: var(--space-md);">Tapping to Let Go</h3>
+              <div class="eft-point active">
+                <div class="eft-dot">✋</div>
+                <div><div class="text-sm">Side of Hand</div><div class="text-2xs text-muted">Tap 7 times</div></div>
+              </div>
+              <button class="btn btn--primary btn--full mt16">TAP (7 left)</button>
+            </div>`;
+          }
+          if (activity === 'cbt') {
+            return `<div class="card--teal card--sm">
+              <div class="text-2xs text-teal" style="margin-bottom: var(--space-sm);">✦ ACTIVITY</div>
+              <h3 class="display-sm" style="margin-bottom: var(--space-md);">Question the Story</h3>
+              <div class="form-group">
+                <label class="form-label">What happened?</label>
+                <textarea class="form-textarea" rows="2" placeholder="E.g. My partner didn't reply for 3 hours…"></textarea>
+              </div>
+              <button class="btn btn--primary btn--full">Continue →</button>
+            </div>`;
+          }
+          if (activity === 'rain') {
+            return `<div class="card--teal card--sm">
+              <div class="text-2xs text-teal" style="margin-bottom: var(--space-sm);">✦ ACTIVITY</div>
+              <h3 class="display-sm" style="margin-bottom: var(--space-md);">RAIN — Step by Step</h3>
+              <div class="progress-dots">
+                <div class="progress-dot progress-dot--active"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div>
+              </div>
+              <div class="relative" style="margin-top: var(--space-lg);">
+                <div class="rain-letter">R</div>
+                <div class="rain-step-title">Name what you're feeling</div>
+                <textarea class="form-textarea mt16" placeholder="I notice that I feel…" rows="2"></textarea>
+              </div>
+              <button class="btn btn--primary btn--full mt16">Next: Allow →</button>
+            </div>`;
+          }
+          if (activity === 'urge') {
+            return `<div class="card--teal card--sm">
+              <div class="text-2xs text-teal" style="margin-bottom: var(--space-sm);">✦ ACTIVITY</div>
+              <h3 class="display-sm" style="margin-bottom: var(--space-md);">Ride the Wave</h3>
+              <div class="urge-intensity-num" style="color: var(--teal);">7</div>
+              <input type="range" min="1" max="10" value="7" class="form-range">
+              <button class="btn btn--primary btn--full mt16">Start 🏄</button>
+            </div>`;
+          }
+          if (activity === 'assertive') {
+            return `<div class="card--teal card--sm">
+              <div class="text-2xs text-teal" style="margin-bottom: var(--space-sm);">✦ ACTIVITY</div>
+              <h3 class="display-sm" style="margin-bottom: var(--space-md);">Build Your "I" Statement</h3>
+              <div class="form-group">
+                <label class="form-label">What did they do?</label>
+                <input class="form-input" placeholder="e.g. interrupt me when I'm talking">
+              </div>
+              <button class="btn btn--primary btn--full mt16">Save My Statement</button>
+            </div>`;
+          }
+          return `<div class="card--teal"><p class="text-center">Activity placeholder</p></div>`;
+        }
+
+        root.innerHTML = `
+          <div class="app-shell">
+            <div class="app-main">
+              <div class="app-content">
+                <div class="bg-orb bg-orb--teal"></div>
+                <div class="bg-orb bg-orb--amber"></div>
+
+                <!-- MODULE HEADER -->
+                <div class="module-header">
+                  <div class="module-header__row">
+                    <button class="module-header__back" id="backBtn">←</button>
+                    <div class="module-header__title">${activeModule.name}</div>
+                    <div class="text-2xs text-muted" style="min-width: 2.5rem; text-align: right;">${activeModule.time}</div>
+                  </div>
+                  <div class="text-3xs text-teal">Session ${activeModule.num}</div>
+                </div>
+
+                <!-- INTRO CARD -->
+                <div class="card card--gradient">
+                  <h2 class="display-sm" style="margin-bottom: var(--space-sm);">${intro.title}</h2>
+                  ${intro.body.map(p => `<p class="text-sm text-secondary" style="margin-bottom: var(--space-md);">${p}</p>`).join('')}
+                </div>
+
+                <!-- ACTIVITY CARD -->
+                ${renderActivity()}
+
+                ${isCompleted ? `
+                  <div class="card card--teal-strong text-center" style="margin-top: var(--space-lg);">
+                    <div style="font-size: 48px;">🌿</div>
+                    <h3 class="display-sm">Session Complete</h3>
+                    <p class="text-sm text-secondary">Well done for showing up.</p>
+                    <button class="btn btn--ghost btn--sm mt16" id="homeBtn">← Back to Sessions</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('backBtn').addEventListener('click', () => {
+          screen = 'home';
+          activeModule = null;
+          render();
+        });
+        if (isCompleted) {
+          document.getElementById('homeBtn')?.addEventListener('click', () => {
+            screen = 'home';
+            activeModule = null;
+            render();
+          });
+        }
+        // simulate completion on any activity button click (for demo)
+        document.querySelectorAll('.btn--primary, .btn--secondary, .btn--tertiary').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            completed.add(activeModule.id);
+            render();
+          });
+        });
+      }
+    }
+
+    render();
+  })();
+</script>
+</body>
+</html>
